@@ -1102,7 +1102,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">12:37:38 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">01:39:11 pm</span>
           <span id="liveClockDate" class="clock-date tabular">30 Nov 2026</span>
         </div>
         <button type="button" class="btn btn-dark" onclick="switchView('cloud')" title="Google Sheets Cloud Sync">
@@ -1726,7 +1726,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar hidden no-print"></div>
+  <div id="toastBar" class="toast-bar no-print hidden">Downloaded single-file index.html for offline &amp; GitHub Pages!</div>
 
   <script>
     // =========================================================================
@@ -2485,9 +2485,9 @@
     // =========================================================================
     function normalizeCustomerRecord(raw) {
       if (!raw || typeof raw !== 'object') return null;
-      const basePrice = Number(raw.basePrice ?? raw.base ?? 0);
+      const basePrice = Number(raw.basePrice ?? raw.base ?? raw.totalAmount ?? raw.packageAmount ?? 0);
       const downPayment = Number(raw.downPayment ?? raw.down ?? 0);
-      const tenure = parseInt(raw.tenure || 12, 10);
+      const tenure = parseInt(raw.tenure || raw.months || 12, 10);
       const interestRate = raw.interestRate != null ? Number(raw.interestRate) : suggestRateForTenure(tenure);
       const terms = computeLoanTerms(basePrice, downPayment, tenure, interestRate);
 
@@ -2508,9 +2508,9 @@
 
       return {
         id: String(raw.id || ('AK-' + Date.now())),
-        loanNo: raw.loanNo || raw.agreementNumber || ('AK/EVF/' + financeDate.slice(0, 4) + '/' + String(raw.id || '101').replace(/\D/g, '').slice(-3).padStart(3, '0')),
-        name: raw.name || 'Customer',
-        phone: raw.phone || '',
+        loanNo: raw.loanNo || raw.loanId || raw.agreementNumber || ('AK/EVF/' + financeDate.slice(0, 4) + '/' + String(raw.id || '101').replace(/\D/g, '').slice(-3).padStart(3, '0')),
+        name: raw.name || raw.customerName || 'Customer',
+        phone: raw.phone || raw.mobile || '',
         cIdNo: raw.cIdNo || raw.idProofNumber || '',
         address: raw.address || raw.cAddress || '',
         cibilScore: Number(raw.cibilScore) || 675,
@@ -2523,7 +2523,7 @@
         totalInterest: terms.totalInterest,
         packageValue: terms.packageValue,
         totalPayable: terms.totalPayable,
-        emi: Number(raw.emi) || terms.emi,
+        emi: Number(raw.emi || raw.monthlyEmi) || terms.emi,
         processingFee: terms.processingFee,
         documentationFee: terms.documentationFee,
         procDocFee: terms.procDocFee,
@@ -2531,7 +2531,7 @@
         financeDate,
         emiStartDate,
         evCategory: raw.evCategory || raw.cat || 'E-Rickshaw (Passenger)',
-        evModel: raw.evModel || raw.model || 'Mayuri Deluxe Pro',
+        evModel: raw.evModel || raw.vehicle || raw.model || raw.productName || 'Mayuri Deluxe Pro',
         chassisNo: raw.chassisNo || raw.chassisNumber || '',
         batteryNo: raw.batteryNo || raw.b || '',
         batteryWarranty: raw.batteryWarranty || raw.bw || '36 Months (3 Years)',
@@ -3514,25 +3514,74 @@
     // =========================================================================
     const APPS_SCRIPT_CODE = `// Paste into Google Sheets -> Extensions -> Apps Script -> Deploy as Web App (Anyone)
 function doGet(e) {
-  var sheet = getOrCreateSheet_();
-  var raw = sheet.getRange("A1").getValue();
-  var payload = raw ? raw : JSON.stringify({ customers: [], updatedAt: 0 });
-  return ContentService.createTextOutput(payload).setMimeType(ContentService.MimeType.JSON);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.getSheets()[0];
+  var data = backupSheet.getRange("A1").getValue();
+  if (!data) {
+    data = JSON.stringify({ customers: [], payments: [] });
+  }
+  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  var sheet = getOrCreateSheet_();
-  var body = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
-  sheet.getRange("A1").setValue(body);
-  sheet.getRange("B1").setValue(new Date().toISOString());
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getOrCreateSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var s = ss.getSheetByName("EV_Finance_Backup");
-  if (!s) s = ss.insertSheet("EV_Finance_Backup");
-  return s;
+  var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.insertSheet("EV_Finance_Backup");
+  var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+
+  // 1. Save raw JSON backup in A1 for cloud recovery across devices
+  backupSheet.getRange("A1").setValue(raw);
+  backupSheet.getRange("B1").setValue(new Date().toISOString());
+
+  // 2. Build readable Customer Summary table in a separate tab
+  try {
+    var parsed = JSON.parse(raw);
+    var customers = parsed.customers || [];
+    if (!customers.length && parsed.data && parsed.data.customers) {
+      customers = parsed.data.customers;
+    }
+
+    var summarySheet = ss.getSheetByName("Customer_Summary");
+    if (!summarySheet) {
+      summarySheet = ss.insertSheet("Customer_Summary");
+    }
+    summarySheet.clear();
+
+    var headers = [
+      "Loan ID", "Customer Name", "Phone", "Address", "Vehicle / Model",
+      "Total Package (₹)", "Down Payment (₹)", "Total Paid (₹)", "Balance Due (₹)",
+      "Tenure (Months)", "Monthly EMI (₹)", "Status"
+    ];
+    summarySheet.appendRow(headers);
+    summarySheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+
+    customers.forEach(function(c) {
+      var totalAmt = Number(c.totalAmount || c.packageValue || c.grandTotal || c.packageAmount || 0);
+      var downPay = Number(c.downPayment || 0);
+      var totalPaid = Number(c.totalPaid || downPay || 0);
+      var balanceDue = (c.balanceDue !== undefined) ? Number(c.balanceDue) : Math.max(0, totalAmt - totalPaid);
+      var status = c.status || (balanceDue <= 0 ? "Cleared" : "Active");
+
+      summarySheet.appendRow([
+        c.loanId || c.loanNo || c.id || "",
+        c.name || c.customerName || "",
+        c.phone || c.mobile || "",
+        c.address || "",
+        c.vehicle || c.evModel || c.model || c.productName || "",
+        totalAmt,
+        downPay,
+        totalPaid,
+        balanceDue,
+        c.tenure || c.months || "",
+        Number(c.emi || c.monthlyEmi || 0),
+        status
+      ]);
+    });
+  } catch (err) {
+    // Ignore parsing error so raw JSON backup remains intact
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
 }`;
 
     function renderCloudView(container) {
@@ -3603,10 +3652,30 @@ function getOrCreateSheet_() {
       const statusEl = document.getElementById('cloudStatusBox');
       if (statusEl) statusEl.innerHTML = 'Pushing backup to Google Sheets...';
 
+      const cloudCustomers = db.map(c => {
+        const st = computeCustomerAccountState(c);
+        return {
+          ...c,
+          loanId: c.loanNo || c.id,
+          vehicle: c.evModel || c.evCategory || '',
+          totalAmount: st.packageValue,
+          totalPaid: st.totalCollected,
+          balanceDue: st.netDue,
+          monthlyEmi: st.emi,
+          status: st.isCleared ? 'Cleared' : 'Active'
+        };
+      });
+      const cloudPayments = db.flatMap(c => (c.payments || []).map(p => ({
+        ...p,
+        customerId: c.id,
+        loanNo: c.loanNo
+      })));
+
       const payload = {
         app: 'AKAND_ENTERPRISE_EV_FINANCE',
         updatedAt: Date.now(),
-        customers: db
+        customers: cloudCustomers,
+        payments: cloudPayments
       };
 
       try {
@@ -3660,6 +3729,7 @@ function getOrCreateSheet_() {
       let count = 0;
 
       incomingList.forEach(raw => {
+        if (isLegacySampleRecord(raw)) return;
         const norm = normalizeCustomerRecord(raw);
         if (!norm) return;
         const existing = map.get(String(norm.id));
