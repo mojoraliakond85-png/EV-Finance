@@ -1102,7 +1102,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">01:39:11 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">02:04:26 pm</span>
           <span id="liveClockDate" class="clock-date tabular">30 Nov 2026</span>
         </div>
         <button type="button" class="btn btn-dark" onclick="switchView('cloud')" title="Google Sheets Cloud Sync">
@@ -1726,7 +1726,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar no-print hidden">Downloaded single-file index.html for offline &amp; GitHub Pages!</div>
+  <div id="toastBar" class="toast-bar hidden no-print"></div>
 
   <script>
     // =========================================================================
@@ -3525,12 +3525,10 @@ function doGet(e) {
 
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.insertSheet("EV_Finance_Backup");
+  var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.getSheets()[0];
   var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
 
-  // 1. Save raw JSON backup in A1 for cloud recovery across devices
   backupSheet.getRange("A1").setValue(raw);
-  backupSheet.getRange("B1").setValue(new Date().toISOString());
 
   // 2. Build readable Customer Summary table in a separate tab
   try {
@@ -3678,16 +3676,27 @@ function doPost(e) {
         payments: cloudPayments
       };
 
+      // Google Sheets single-cell A1 limit is 50,000 characters — strip large inline photos if needed so records always sync
+      let bodyStr = JSON.stringify(payload);
+      let photoTrimmed = false;
+      if (bodyStr.length > 48000) {
+        payload.customers = cloudCustomers.map(c => ({ ...c, photo: '' }));
+        bodyStr = JSON.stringify(payload);
+        photoTrimmed = true;
+      }
+
       try {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: bodyStr
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         settings.lastCloudSync = new Date().toLocaleString('en-IN');
         commitAndRender();
-        showToast('Cloud backup pushed to Google Sheets!');
+        showToast(photoTrimmed
+          ? 'Cloud backup pushed to Google Sheets (large photos kept local to fit Sheet cell limit)!'
+          : 'Cloud backup pushed to Google Sheets!');
       } catch (err) {
         console.error(err);
         if (statusEl) statusEl.innerHTML = '<span class="text-rose">Cloud Push failed. Check Apps Script deployment ("Anyone") & internet connection.</span>';
@@ -3743,8 +3752,8 @@ function doPost(e) {
             payMap.set(pKey, p);
           });
           const mergedCust = (Number(norm.updatedAt || 0) >= Number(existing.updatedAt || 0))
-            ? { ...existing, ...norm, payments: Array.from(payMap.values()) }
-            : { ...norm, ...existing, payments: Array.from(payMap.values()) };
+            ? { ...existing, ...norm, photo: norm.photo || existing.photo || '', payments: Array.from(payMap.values()) }
+            : { ...norm, ...existing, photo: existing.photo || norm.photo || '', payments: Array.from(payMap.values()) };
           map.set(String(norm.id), mergedCust);
         }
         count++;
