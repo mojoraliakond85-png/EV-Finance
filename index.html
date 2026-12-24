@@ -1364,7 +1364,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">04:10:36 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">04:27:21 pm</span>
           <span id="liveClockDate" class="clock-date tabular">24 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow(event)" title="Sync with Google Sheets now" aria-busy="true" style="opacity: 0.78;">
@@ -2190,25 +2190,34 @@
         প্রথমবার একটি পাসওয়ার্ড সেট করুন। পরে বের হলে শুধু এই পাসওয়ার্ড দিয়েই খুলবেন।
       </p>
 
-      <form id="devicePassForm" autocomplete="off">
-        <label for="devicePassInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#111827;">
-          Password
-        </label>
-        <input id="devicePassInput" type="password" required="" minlength="4" autocomplete="new-password" placeholder="পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;margin-bottom:10px;min-height:46px;">
+      <div id="devicePassForm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label for="devicePassInput" style="font-size:13px;font-weight:600;color:#111827;margin:0;">
+            Password
+          </label>
+          <button id="togglePassVisBtn" type="button" style="background:none;border:0;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px;display:inline-flex;align-items:center;gap:4px;" aria-label="Show or hide password">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span id="togglePassVisLabel">Show</span>
+          </button>
+        </div>
+        <input id="devicePassInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;margin-bottom:10px;min-height:46px;-webkit-text-security:disc;text-security:disc;">
 
         <div id="confirmPassWrap" style="display:none;margin-bottom:10px;">
           <label for="deviceConfirmInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#111827;">
             Confirm Password
           </label>
-          <input id="deviceConfirmInput" type="password" autocomplete="new-password" placeholder="আবার একই পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;min-height:46px;">
+          <input id="deviceConfirmInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="আবার একই পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;min-height:46px;-webkit-text-security:disc;text-security:disc;">
         </div>
 
         <div id="passGateError" style="min-height:18px;font-size:13px;font-weight:600;color:#b91c1c;margin-bottom:10px;"></div>
 
-        <button id="passGateSubmit" type="submit" style="width:100%;padding:12px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:700;cursor:pointer;min-height:46px;">
+        <button id="passGateSubmit" type="button" style="width:100%;padding:12px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:700;cursor:pointer;min-height:46px;">
           Set Password &amp; Open
         </button>
-      </form>
+      </div>
 
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280;">
         <span id="passGateStatus">Local device lock</span>
@@ -9488,7 +9497,20 @@ function doPost(e) {
       const errorEl = document.getElementById('passGateError');
       const submitBtn = document.getElementById('passGateSubmit');
       const resetBtn = document.getElementById('resetDevicePassBtn');
+      const toggleVisBtn = document.getElementById('togglePassVisBtn');
+      const toggleVisLbl = document.getElementById('togglePassVisLabel');
       if (!gate || !form || !passInput || !confirmInput || !confirmWrap || !titleEl || !descEl || !errorEl || !submitBtn || !resetBtn) return;
+
+      let passMasked = true;
+      function applyPassMask(masked) {
+        passMasked = Boolean(masked);
+        const mode = passMasked ? 'disc' : 'none';
+        passInput.style.webkitTextSecurity = mode;
+        passInput.style.textSecurity = mode;
+        confirmInput.style.webkitTextSecurity = mode;
+        confirmInput.style.textSecurity = mode;
+        if (toggleVisLbl) toggleVisLbl.textContent = passMasked ? 'Show' : 'Hide';
+      }
 
       async function sha256(text) {
         try {
@@ -9518,6 +9540,7 @@ function doPost(e) {
         try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
         gate.style.display = 'none';
         gate.classList.add('hidden');
+        applyPassMask(true);
         const activeUser = buildUnlockedSessionUser();
         currentUser = activeUser;
         isOwnerUnlocked = isAdminRole(activeUser);
@@ -9531,6 +9554,7 @@ function doPost(e) {
         errorEl.textContent = '';
         passInput.value = '';
         confirmInput.value = '';
+        applyPassMask(true);
         gate.style.display = 'flex';
         gate.classList.remove('hidden');
 
@@ -9538,51 +9562,71 @@ function doPost(e) {
           titleEl.textContent = 'Set App Password';
           descEl.textContent = 'প্রথমবার একটি পাসওয়ার্ড সেট করুন। পরে বের হলে শুধু এই পাসওয়ার্ড দিয়েই খুলবেন।';
           confirmWrap.style.display = 'block';
-          confirmInput.required = true;
           submitBtn.textContent = 'Set Password & Open';
         } else {
           titleEl.textContent = 'Unlock EV Finance';
           descEl.textContent = 'আপনার সেট করা পাসওয়ার্ড দিয়ে অ্যাপ খুলুন।';
           confirmWrap.style.display = 'none';
-          confirmInput.required = false;
           submitBtn.textContent = 'Unlock';
         }
       }
 
+      async function handlePassGateAction() {
+        errorEl.textContent = '';
+
+        const pass = passInput.value.trim();
+        let savedHash = '';
+        try { savedHash = localStorage.getItem(PASS_HASH_KEY) || ''; } catch (err) {}
+
+        if (!savedHash) {
+          const confirmPass = confirmInput.value.trim();
+          if (pass.length < 4) {
+            errorEl.textContent = 'কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।';
+            return;
+          }
+          if (pass !== confirmPass) {
+            errorEl.textContent = 'দুইটি পাসওয়ার্ড মিলছে না।';
+            return;
+          }
+          const hash = await sha256(pass);
+          try { localStorage.setItem(PASS_HASH_KEY, hash); } catch (err) {}
+          showToast('App password saved!');
+          showApp();
+          return;
+        }
+
+        const inputHash = await sha256(pass);
+        if (inputHash !== savedHash) {
+          errorEl.textContent = 'পাসওয়ার্ড ভুল হয়েছে।';
+          return;
+        }
+        showApp();
+      }
+
       if (!__devicePassGateBound) {
         __devicePassGateBound = true;
-        form.addEventListener('submit', async (e) => {
+        submitBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          errorEl.textContent = '';
-
-          const pass = passInput.value.trim();
-          let savedHash = '';
-          try { savedHash = localStorage.getItem(PASS_HASH_KEY) || ''; } catch (err) {}
-
-          if (!savedHash) {
-            const confirmPass = confirmInput.value.trim();
-            if (pass.length < 4) {
-              errorEl.textContent = 'কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।';
-              return;
-            }
-            if (pass !== confirmPass) {
-              errorEl.textContent = 'দুইটি পাসওয়ার্ড মিলছে না।';
-              return;
-            }
-            const hash = await sha256(pass);
-            try { localStorage.setItem(PASS_HASH_KEY, hash); } catch (err) {}
-            showToast('App password saved!');
-            showApp();
-            return;
-          }
-
-          const inputHash = await sha256(pass);
-          if (inputHash !== savedHash) {
-            errorEl.textContent = 'পাসওয়ার্ড ভুল হয়েছে।';
-            return;
-          }
-          showApp();
+          handlePassGateAction();
         });
+        passInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handlePassGateAction();
+          }
+        });
+        confirmInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handlePassGateAction();
+          }
+        });
+        if (toggleVisBtn) {
+          toggleVisBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            applyPassMask(!passMasked);
+          });
+        }
 
         resetBtn.addEventListener('click', async () => {
           const ok = await openAppConfirmModal({
