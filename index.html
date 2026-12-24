@@ -984,7 +984,7 @@
       position: fixed;
       bottom: 18px;
       right: 18px;
-      z-index: 10020;
+      z-index: 99999;
       background: #0f172a;
       color: #ffffff;
       padding: 11px 16px;
@@ -1364,26 +1364,23 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">01:10:25 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">02:45:00 pm</span>
           <span id="liveClockDate" class="clock-date tabular">24 Dec 2026</span>
         </div>
-        <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow()" title="Sync with Google Sheets now">
+        <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow(event)" title="Sync with Google Sheets now" aria-busy="true" style="opacity: 0.78;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
             <path d="M16 16h5v5"></path>
           </svg>
-          <span>Sync Cloud</span>
+          <span id="syncCloudBtnLabel">Syncing...</span>
         </button>
         <label style="display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #334155;border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:700;color:#e2e8f0;cursor:pointer;" title="Automatically push changes to Google Sheets">
           <input type="checkbox" id="headerAutoSyncToggle" checked="" onchange="toggleAutoSync(this.checked)" style="accent-color:#38bdf8;cursor:pointer;">
           <span>Auto-Sync</span>
           <span id="cloudSyncStatusText" style="font-size: 10.5px; color: rgb(253, 224, 71); font-weight: 800;">• Syncing (0 Customers)...</span>
         </label>
-        <button type="button" class="btn btn-dark" onclick="openCloudSetupModal()" title="Configure Google Apps Script URL &amp; Copy Script">
-          <span>Script Setup / URL</span>
-        </button>
         <button type="button" id="installAppBtn" class="btn btn-blue" onclick="handleSaveToDesktop()" title="Install App / Desktop &amp; Mobile Shortcut">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1479,7 +1476,7 @@
         <span class="drawer-item-left"><span>11. Restore JSON Backup / Upload Data</span></span>
       </button>
       <div class="drawer-divider"></div>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); openCloudSetupModal();">
+      <button type="button" id="drawerCloudSetupBtn" class="drawer-item" onclick="closeDrawer(); openCloudSetupModal();">
         <span class="drawer-item-left"><span>Script Setup / URL</span></span>
       </button>
       <button type="button" class="drawer-item" onclick="closeDrawer(); handleSaveToDesktop();">
@@ -1504,7 +1501,7 @@
   <main id="appMain" class="main-wrap"></main>
 
   <!-- Modal: New / Edit Customer Registration -->
-  <div id="customerModal" class="modal-overlay hidden no-print" style="z-index:9995;">
+  <div id="customerModal" class="modal-overlay no-print hidden" style="z-index:9995;">
     <div class="modal-box">
       <div class="modal-head" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div class="brand-lockup">
@@ -1552,9 +1549,7 @@
               </div>
               <div class="cust-form-field">
                 <label class="field-label">Auto CIBIL Score (Payment-Driven)</label>
-                <div id="fCibilAutoBadge" style="min-height:46px;display:flex;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:14px;font-weight:700;color:#475569;box-sizing:border-box;">
-                  650 (Fair) • Updates on EMI
-                </div>
+                <div id="fCibilAutoBadge" style="min-height:46px;display:flex;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:14px;font-weight:700;color:#475569;box-sizing:border-box;"><span class="text-amber">650 (Fair)</span> • Base 650, updates on EMI</div>
               </div>
               <div class="cust-form-field cust-field-full">
                 <label class="field-label">Address / Village &amp; District *</label>
@@ -1686,9 +1681,7 @@
             <div class="cust-form-grid">
               <div class="cust-form-field">
                 <label class="field-label">Product Category *</label>
-                <select id="fEvCat" class="field-select" required="" onchange="onEvCategorySelectChange()">
-                  <option value="Electric Scooter" selected="">Electric Scooter</option>
-                </select>
+                <select id="fEvCat" class="field-select" required="" onchange="onEvCategorySelectChange()"><option value="Electric Scooter">Electric Scooter</option><option value="E-Rickshaw">E-Rickshaw</option><option value="Electric Cycle">Electric Cycle</option><option value="Electric Loader">Electric Loader</option><option value="__add_custom__">+ Add Custom Category...</option></select>
                 <div id="fCustomCatRow" class="hidden" style="display:flex;gap:6px;margin-top:8px;">
                   <input type="text" id="fCustomCatInput" class="field-input" placeholder="Enter new category name" style="flex:1;">
                   <button type="button" class="btn btn-sm btn-primary" onclick="addCustomCategoryFromForm()">Add</button>
@@ -2081,7 +2074,7 @@
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeCloudSetupModal()">Cancel</button>
         <button type="button" class="btn btn-blue" onclick="saveCloudSetupUrl()">Save URL</button>
-        <button type="button" class="btn btn-primary" onclick="closeCloudSetupModal(); syncCloudNow();">Sync Cloud</button>
+        <button type="button" class="btn btn-primary" onclick="saveAndSyncFromModal()">Sync Cloud</button>
       </div>
     </div>
   </div>
@@ -2191,9 +2184,7 @@
 
       <!-- Standard Login Flow: Mobile -> Match Name/Role -> Password -->
       <div id="loginStandardView" class="gate-body">
-        <div style="font-size:13px;color:#475569;line-height:1.45;">
-          Enter your registered 10-digit mobile number to verify your identity, then enter your password.
-        </div>
+        <div id="loginStepSubtitle" style="font-size:13px;color:#475569;line-height:1.45;">Enter your password to unlock your account.</div>
         <div id="loginStepMobile" class="hidden">
           <label class="field-label">Mobile Number *</label>
           <input type="tel" id="loginMobileInput" name="ev_login_phone_lookup" autocomplete="off" class="field-input tabular" inputmode="tel" maxlength="15" placeholder="Put your mobile number to verify" oninput="onLoginMobileInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyLoginMobile();}" style="font-size:16px;min-height:46px;">
@@ -2203,9 +2194,9 @@
         <div id="loginStepPassword" class="" style="flex-direction: column; gap: 10px; display: flex;">
           <div class="matched-user-box">
             <div>
-              <div style="font-size:10.5px;font-weight:700;color:#1e40af;text-transform:uppercase;">Account Matched</div>
+              <div id="loginStepBadge" style="font-size:10.5px;font-weight:700;color:#1e40af;text-transform:uppercase;">Device Bound Account</div>
               <div id="loginMatchedName" style="font-size:16px;font-weight:800;color:#0f172a;">Mojor Ali Akond</div>
-              <div id="loginMatchedMobile" class="tabular" style="font-size:11.5px;color:#475569;">+91 6000026802</div>
+              <div id="loginMatchedMobile" class="tabular" style="font-size:11.5px;color:#475569;">+91 ••••••6802</div>
             </div>
             <span id="loginMatchedRole" class="role-chip admin">Admin</span>
           </div>
@@ -2214,8 +2205,8 @@
             <input type="password" id="loginPasswordInput" name="ev_login_pwd_verify" autocomplete="new-password" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStaffLogin();}" style="font-size:16px;min-height:46px;" aria-autocomplete="list">
           </div>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-outline" style="flex:1;justify-content:center;min-height:44px;" onclick="resetLoginMobileStep()">Change</button>
-            <button type="button" id="loginSignInBtn" class="btn btn-primary" style="flex:2;justify-content:center;min-height:44px;" onclick="submitStaffLogin()">Sign In</button>
+            <button type="button" id="loginSwitchAccountBtn" class="btn btn-outline" style="flex:1;justify-content:center;min-height:44px;" onclick="switchBoundAccount()">Switch Account / Change Number</button>
+            <button type="button" id="loginSignInBtn" class="btn btn-primary" style="flex:1.4;justify-content:center;min-height:44px;" onclick="submitStaffLogin()">Sign In</button>
           </div>
         </div>
 
@@ -2302,7 +2293,8 @@
     const STAFF_KEY = 'ev_finance_staff_v1';
     const LOCK_KEY = 'ev_finance_remote_lock_v1';
     const CATEGORIES_KEY = 'ev_finance_categories_v1';
-    const AUTO_SYNC_INTERVAL_MS = 9000;
+    const BOUND_USER_KEY = 'ev_bound_user';
+    const AUTO_SYNC_INTERVAL_MS = 8000;
     const DEFAULT_CATEGORIES = ['Electric Scooter', 'E-Rickshaw', 'Electric Cycle', 'Electric Loader'];
     const LEGACY_SAMPLE_IDS = new Set([
       'AK-AGS-26-003',
@@ -3368,9 +3360,9 @@
       }
 
       try {
-        const gasStored = localStorage.getItem(GAS_URL_KEY);
-        if (gasStored !== null && gasStored.trim() !== '') {
-          settings.cloudUrl = gasStored.trim();
+        const savedUrl = readStoredGasUrl();
+        if (savedUrl) {
+          settings.cloudUrl = savedUrl;
         }
         const autoSyncStored = localStorage.getItem(AUTO_SYNC_KEY);
         if (autoSyncStored !== null) {
@@ -3559,12 +3551,24 @@
       }
     }
 
-    function persistAllKeys() {
+    function persistAllKeys(opts) {
       const jsonStr = JSON.stringify(db);
       try {
         localStorage.setItem(PRIMARY_DB_KEY, jsonStr);
         localStorage.setItem(MIRROR_DB_KEY, jsonStr);
-        localStorage.setItem(GAS_URL_KEY, (settings.cloudUrl || '').trim());
+        const allowClearUrl = Boolean(opts && opts.allowClearUrl);
+        const trimmedUrl = (settings.cloudUrl || '').trim();
+        if (trimmedUrl) {
+          localStorage.setItem(GAS_URL_KEY, trimmedUrl);
+        } else if (allowClearUrl) {
+          localStorage.removeItem(GAS_URL_KEY);
+          localStorage.removeItem('ev_finance_script_url');
+          localStorage.removeItem('scriptUrl');
+          localStorage.removeItem('gasUrl');
+        } else {
+          const existingStored = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+          if (existingStored) settings.cloudUrl = existingStored;
+        }
         localStorage.setItem(AUTO_SYNC_KEY, settings.autoSync === false ? '0' : '1');
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(new Set(deletedIds.map(String)))));
@@ -3800,11 +3804,18 @@
       { key: 'canPrintDocs', label: 'Print Docs & NOC' }
     ];
 
+    function isAdminRole(userOrRole) {
+      if (!userOrRole) return false;
+      const r = typeof userOrRole === 'string' ? userOrRole : userOrRole.role;
+      return String(r || '').trim().toUpperCase() === 'ADMIN';
+    }
+
     function defaultPermsForRole(role) {
-      if (role === 'Admin') {
+      if (isAdminRole(role)) {
         return ROLE_PERMISSIONS_DEF.reduce((o, d) => { o[d.key] = true; return o; }, {});
       }
-      if (role === 'Manager' || role === 'Supervisor') {
+      const upper = String(role || '').trim().toUpperCase();
+      if (upper === 'MANAGER' || upper === 'SUPERVISOR') {
         return {
           canAddCustomer: true, canEditCustomer: true, canDeleteCustomer: false,
           canCollectEmi: true, canEditPayments: false, canWaiveFine: true,
@@ -3820,8 +3831,9 @@
 
     function normalizeStaffUser(raw) {
       if (!raw || typeof raw !== 'object') return null;
-      const mobile = String(raw.mobile || '').replace(/\D/g, '').slice(-10);
-      if (!mobile) return null;
+      const digits = String(raw.mobile || '').replace(/\D/g, '');
+      const mobile = digits.length > 10 ? digits.slice(-10) : digits;
+      if (mobile.length !== 10) return null;
       const allowedRoles = ['Admin', 'Supervisor', 'Manager', 'Collector', 'Staff'];
       const rawRole = String(raw.role || '').trim();
       const role = allowedRoles.find(r => r.toLowerCase() === rawRole.toLowerCase()) || 'Staff';
@@ -3830,7 +3842,7 @@
       ROLE_PERMISSIONS_DEF.forEach(d => {
         perms[d.key] = (raw.permissions && raw.permissions[d.key] !== undefined) ? Boolean(raw.permissions[d.key]) : basePerms[d.key];
       });
-      if (role === 'Admin') ROLE_PERMISSIONS_DEF.forEach(d => { perms[d.key] = true; });
+      if (isAdminRole(role)) ROLE_PERMISSIONS_DEF.forEach(d => { perms[d.key] = true; });
       return {
         id: String(raw.id || ('USR-' + mobile)),
         name: String(raw.name || 'Staff Member').trim(),
@@ -3847,12 +3859,12 @@
 
     function hasPermission(permKey) {
       if (!currentUser) return false;
-      if (currentUser.role === 'Admin') return true;
+      if (isAdminRole(currentUser)) return true;
       return Boolean(currentUser.permissions && currentUser.permissions[permKey]);
     }
 
     function requirePermission(permKey, denyMessage) {
-      if (systemLock.locked && (!currentUser || currentUser.role !== 'Admin')) {
+      if (systemLock.locked && !isAdminRole(currentUser)) {
         syncAuthAndLockOverlays();
         return false;
       }
@@ -3876,21 +3888,30 @@
       const uName = document.getElementById('headerUserName');
       const uRole = document.getElementById('headerUserRole');
       const adminBtn = document.getElementById('headerAdminBtn');
+      const drawerCloudBtn = document.getElementById('drawerCloudSetupBtn');
+      const drawerAdminBtn = document.querySelector('[data-nav="admin"]');
       const unlockBtn = document.getElementById('remoteLockAdminUnlockBtn');
       const activeUsers = staffUsers.filter(u => !u.deleted);
+      const canShowAdmin = Boolean(currentUser && (isAdminRole(currentUser) || hasPermission('canManageAdmin')));
 
       if (pill && uName && uRole) {
         if (currentUser) {
           uName.textContent = currentUser.name;
           uRole.textContent = currentUser.role;
-          uRole.className = 'role-chip ' + currentUser.role.toLowerCase();
+          uRole.className = 'role-chip ' + String(currentUser.role || '').toLowerCase();
           pill.classList.remove('hidden');
         } else {
           pill.classList.add('hidden');
         }
       }
       if (adminBtn) {
-        adminBtn.classList.toggle('hidden', !(currentUser && hasPermission('canManageAdmin')));
+        adminBtn.classList.toggle('hidden', !canShowAdmin);
+      }
+      if (drawerCloudBtn) {
+        drawerCloudBtn.classList.toggle('hidden', !canShowAdmin);
+      }
+      if (drawerAdminBtn) {
+        drawerAdminBtn.classList.toggle('hidden', !canShowAdmin);
       }
 
       const loginHint = document.getElementById('loginSyncHint');
@@ -3917,10 +3938,12 @@
         } else {
           if (setupView) setupView.classList.add('hidden');
           if (stdView) stdView.classList.remove('hidden');
-          // Strictly keep Step 1 (empty phone input) visible unless a valid 10-digit number was explicitly matched
+          const bound = getBoundUser();
           const stepM = document.getElementById('loginStepMobile');
           const stepP = document.getElementById('loginStepPassword');
-          if (matchedLoginUser && verifiedLoginMobile) {
+          if (bound && !window.__forcePhoneVerifyStep) {
+            applyBoundUserToPasswordView(bound);
+          } else if (matchedLoginUser && verifiedLoginMobile) {
             if (stepM) stepM.classList.add('hidden');
             if (stepP) {
               stepP.classList.remove('hidden');
@@ -3941,7 +3964,7 @@
 
       loginOverlay.classList.add('hidden');
 
-      const isAdminUser = currentUser.role === 'Admin';
+      const isAdminUser = isAdminRole(currentUser);
       if (systemLock.locked && !isAdminUser) {
         const msgEl = document.getElementById('remoteLockMessageText');
         const metaEl = document.getElementById('remoteLockMetaText');
@@ -3956,13 +3979,99 @@
     }
 
     function normalizeLoginMobile(val) {
-      let digits = String(val || '').replace(/\D/g, '');
-      if (digits.length === 12 && digits.startsWith('91')) {
-        digits = digits.slice(2);
-      } else if (digits.length === 11 && digits.startsWith('0')) {
-        digits = digits.slice(1);
+      const digits = String(val || '').replace(/\D/g, '');
+      return digits.length > 10 ? digits.slice(-10) : digits;
+    }
+
+    function getBoundUser() {
+      try {
+        const raw = localStorage.getItem(BOUND_USER_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const phone = normalizeLoginMobile(parsed.phone || parsed.mobile || '');
+        if (phone.length !== 10) return null;
+        return {
+          phone,
+          name: String(parsed.name || 'Staff Member').trim() || 'Staff Member',
+          role: String(parsed.role || 'Staff').trim() || 'Staff'
+        };
+      } catch (e) {
+        return null;
       }
-      return digits;
+    }
+
+    function saveBoundUser(user) {
+      if (!user) return;
+      const phone = normalizeLoginMobile(user.mobile || user.phone || '');
+      if (phone.length !== 10) return;
+      const payload = {
+        phone,
+        name: String(user.name || 'Staff Member').trim() || 'Staff Member',
+        role: String(user.role || 'Staff').trim() || 'Staff'
+      };
+      try {
+        localStorage.setItem(BOUND_USER_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Could not save bound user:', e);
+      }
+    }
+
+    function clearBoundUser() {
+      try {
+        localStorage.removeItem(BOUND_USER_KEY);
+      } catch (e) {}
+    }
+
+    function formatMaskedPhone(phone) {
+      const norm = normalizeLoginMobile(phone);
+      if (norm.length !== 10) return norm;
+      return '+91 ••••••' + norm.slice(-4);
+    }
+
+    function applyBoundUserToPasswordView(bound) {
+      if (!bound) return;
+      const liveMatch = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === bound.phone);
+      const displayName = (liveMatch && liveMatch.name) ? liveMatch.name : bound.name;
+      const displayRole = (liveMatch && liveMatch.role) ? liveMatch.role : bound.role;
+      matchedLoginUser = liveMatch || {
+        name: displayName,
+        mobile: bound.phone,
+        role: displayRole,
+        active: true,
+        _boundFallback: true
+      };
+      verifiedLoginMobile = bound.phone;
+      const subtitle = document.getElementById('loginStepSubtitle');
+      const badge = document.getElementById('loginStepBadge');
+      const nameEl = document.getElementById('loginMatchedName');
+      const mobEl = document.getElementById('loginMatchedMobile');
+      const roleEl = document.getElementById('loginMatchedRole');
+      const switchBtn = document.getElementById('loginSwitchAccountBtn');
+      if (subtitle) subtitle.textContent = 'Enter your password to unlock your account.';
+      if (badge) badge.textContent = 'Device Bound Account';
+      if (nameEl) nameEl.textContent = displayName;
+      if (mobEl) mobEl.textContent = formatMaskedPhone(bound.phone);
+      if (roleEl) {
+        roleEl.textContent = displayRole;
+        roleEl.className = 'role-chip ' + String(displayRole || '').toLowerCase();
+      }
+      if (switchBtn) switchBtn.textContent = 'Switch Account / Change Number';
+      const stepM = document.getElementById('loginStepMobile');
+      const stepP = document.getElementById('loginStepPassword');
+      if (stepM) stepM.classList.add('hidden');
+      if (stepP) {
+        stepP.classList.remove('hidden');
+        stepP.style.display = 'flex';
+      }
+    }
+
+    function switchBoundAccount() {
+      clearBoundUser();
+      window.__forcePhoneVerifyStep = true;
+      resetLoginMobileStep({ forcePhoneStep: true });
+      const inp = document.getElementById('loginMobileInput');
+      if (inp) inp.focus();
     }
 
     function toggleAdminRecoverySetup(show) {
@@ -3974,6 +4083,9 @@
       if (show) {
         const n = document.getElementById('setupOwnerName');
         if (n) n.focus();
+      } else if (getBoundUser() && !window.__forcePhoneVerifyStep) {
+        const pw = document.getElementById('loginPasswordInput');
+        if (pw) pw.focus();
       } else {
         const m = document.getElementById('loginMobileInput');
         if (m) m.focus();
@@ -4012,7 +4124,7 @@
         if (loginHint) loginHint.textContent = 'Checking cloud staff directory...';
         try {
           const url = getGasUrl();
-          const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+          const res = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
           if (res && res.ok) {
             const data = await res.json();
             if (data && data.status !== 'error') {
@@ -4047,15 +4159,21 @@
       matchedLoginUser = found;
       verifiedLoginMobile = mobile;
       if (errEl) errEl.classList.add('hidden');
+      const subtitle = document.getElementById('loginStepSubtitle');
+      const badge = document.getElementById('loginStepBadge');
       const nameEl = document.getElementById('loginMatchedName');
       const mobEl = document.getElementById('loginMatchedMobile');
       const roleEl = document.getElementById('loginMatchedRole');
+      const switchBtn = document.getElementById('loginSwitchAccountBtn');
+      if (subtitle) subtitle.textContent = 'Enter your password to finish signing in.';
+      if (badge) badge.textContent = 'Account Matched';
       if (nameEl) nameEl.textContent = found.name;
       if (mobEl) mobEl.textContent = '+91 ' + mobile;
       if (roleEl) {
         roleEl.textContent = found.role;
         roleEl.className = 'role-chip ' + found.role.toLowerCase();
       }
+      if (switchBtn) switchBtn.textContent = 'Change';
       const stepM = document.getElementById('loginStepMobile');
       const stepP = document.getElementById('loginStepPassword');
       if (stepM) stepM.classList.add('hidden');
@@ -4067,7 +4185,23 @@
       if (pw) { pw.value = ''; pw.focus(); }
     }
 
-    function resetLoginMobileStep() {
+    function resetLoginMobileStep(opts) {
+      const forcePhone = Boolean(opts && opts.forcePhoneStep);
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      const pw = document.getElementById('loginPasswordInput');
+      if (pw) pw.value = '';
+
+      // If this device already has a bound user and user didn't explicitly ask to switch, open Password-only screen
+      const bound = forcePhone ? null : getBoundUser();
+      if (bound && !window.__forcePhoneVerifyStep) {
+        applyBoundUserToPasswordView(bound);
+        return;
+      }
+
       matchedLoginUser = null;
       verifiedLoginMobile = '';
       const stepP = document.getElementById('loginStepPassword');
@@ -4077,11 +4211,12 @@
         stepP.style.display = 'none';
       }
       if (stepM) stepM.classList.remove('hidden');
-      const errEl = document.getElementById('loginErrorMsg');
-      if (errEl) {
-        errEl.textContent = '';
-        errEl.classList.add('hidden');
-      }
+      const subtitle = document.getElementById('loginStepSubtitle');
+      const badge = document.getElementById('loginStepBadge');
+      const switchBtn = document.getElementById('loginSwitchAccountBtn');
+      if (subtitle) subtitle.textContent = 'Enter your registered 10-digit mobile number to verify your identity, then enter your password.';
+      if (badge) badge.textContent = 'Account Matched';
+      if (switchBtn) switchBtn.textContent = 'Change';
       const nameEl = document.getElementById('loginMatchedName');
       const mobEl = document.getElementById('loginMatchedMobile');
       const roleEl = document.getElementById('loginMatchedRole');
@@ -4090,35 +4225,17 @@
       if (roleEl) { roleEl.textContent = '-'; roleEl.className = 'role-chip'; }
       const inp = document.getElementById('loginMobileInput');
       if (inp) { inp.value = ''; inp.focus(); }
-      const pw = document.getElementById('loginPasswordInput');
-      if (pw) pw.value = '';
     }
 
-    function submitStaffLogin() {
+    async function submitStaffLogin() {
       const errEl = document.getElementById('loginErrorMsg');
-      // Always read the verified/normalized 10-digit mobile from state (never from hidden/empty input)
-      const activeMobile = normalizeLoginMobile(verifiedLoginMobile || (matchedLoginUser && matchedLoginUser.mobile) || '');
+      const bound = getBoundUser();
+      // Always read the verified/normalized 10-digit mobile from state or bound device profile
+      const activeMobile = normalizeLoginMobile(verifiedLoginMobile || (matchedLoginUser && matchedLoginUser.mobile) || (bound && bound.phone) || '');
       if (activeMobile.length !== 10) {
-        resetLoginMobileStep();
+        resetLoginMobileStep({ forcePhoneStep: true });
         if (errEl) {
           errEl.textContent = 'Enter a valid 10-digit mobile number.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-      const activeUser = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === activeMobile) || matchedLoginUser;
-      if (!activeUser) {
-        resetLoginMobileStep();
-        if (errEl) {
-          errEl.textContent = 'Mobile number not registered';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-      if (!activeUser.active) {
-        resetLoginMobileStep();
-        if (errEl) {
-          errEl.textContent = 'This account has been deactivated by Admin.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -4128,16 +4245,54 @@
         if (errEl) { errEl.textContent = 'Please enter your password.'; errEl.classList.remove('hidden'); }
         return;
       }
+      let activeUser = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === activeMobile);
+      // If returning bound device has empty/stale local cache, refresh staffUsers from cloud before checking password
+      if (!activeUser && getGasUrl() && !window.__loginLookupFetching) {
+        window.__loginLookupFetching = true;
+        try {
+          const url = getGasUrl();
+          const res = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.status !== 'error') {
+              mergeCloudStateIntoLocal(data);
+              persistAllKeys();
+              activeUser = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === activeMobile);
+            }
+          }
+        } catch (err) {
+          console.warn('Bound user cloud lookup failed:', err);
+        } finally {
+          window.__loginLookupFetching = false;
+        }
+      }
+      if (!activeUser) {
+        if (errEl) {
+          errEl.textContent = 'Account not found. Tap "Switch Account / Change Number" to verify again.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!activeUser.active) {
+        if (errEl) {
+          errEl.textContent = 'This account has been deactivated by Admin.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
       if (!verifyPassword(pw, activeUser.passwordHash, activeUser.mobile)) {
         if (errEl) { errEl.textContent = 'Incorrect password. Please try again.'; errEl.classList.remove('hidden'); }
         return;
       }
-      if (systemLock.locked && activeUser.role !== 'Admin') {
+      if (systemLock.locked && !isAdminRole(activeUser)) {
         if (errEl) { errEl.textContent = systemLock.message || 'System is locked by Admin.'; errEl.classList.remove('hidden'); }
         return;
       }
+      // Bind this device on successful sign-in so future opens ask for Password only
+      saveBoundUser(activeUser);
+      window.__forcePhoneVerifyStep = false;
       currentUser = activeUser;
-      isOwnerUnlocked = currentUser.role === 'Admin';
+      isOwnerUnlocked = isAdminRole(currentUser);
       matchedLoginUser = null;
       verifiedLoginMobile = '';
       window.__showAdminRecoverySetup = false;
@@ -4187,6 +4342,8 @@
       const existingIdx = staffUsers.findIndex(u => u && u.mobile === mobile);
       if (existingIdx >= 0) staffUsers[existingIdx] = owner;
       else staffUsers.push(owner);
+      saveBoundUser(owner);
+      window.__forcePhoneVerifyStep = false;
       currentUser = owner;
       isOwnerUnlocked = true;
       window.__showAdminRecoverySetup = false;
@@ -4200,11 +4357,12 @@
 
     function logoutCurrentUser() {
       currentUser = null;
-      matchedLoginUser = null;
       isOwnerUnlocked = false;
+      window.__forcePhoneVerifyStep = false;
       currentView = 'dashboard';
       const pw = document.getElementById('loginPasswordInput');
       if (pw) pw.value = '';
+      // Keep ev_bound_user intact so next sign-in opens directly to Password-only screen
       resetLoginMobileStep();
       syncAuthAndLockOverlays();
       renderApp();
@@ -4220,7 +4378,7 @@
     }
 
     async function adminUnlockSystemFromOverlay() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
+      if (!isAdminRole(currentUser)) return;
       const ok = await openAppConfirmModal({
         title: 'Unlock All Devices',
         message: 'Unlock system access for all staff devices immediately?',
@@ -4368,13 +4526,13 @@
       e.preventDefault();
       if (!requirePermission('canManageAdmin', 'Only Admin can manage staff accounts.')) return;
       const name = document.getElementById('admStaffName').value.trim();
-      const mobile = String(document.getElementById('admStaffMobile').value || '').replace(/\D/g, '').slice(0, 10);
+      const mobile = normalizeLoginMobile(document.getElementById('admStaffMobile').value);
       const role = document.getElementById('admStaffRole').value;
       const pw = document.getElementById('admStaffPassword').value;
       const active = Boolean(document.getElementById('admStaffActive').checked);
       if (mobile.length !== 10) { showNoticeModal('Invalid Mobile', 'Enter a valid 10-digit mobile number.'); return; }
 
-      const existingIdx = staffUsers.findIndex(u => !u.deleted && u.mobile === mobile);
+      const existingIdx = staffUsers.findIndex(u => !u.deleted && normalizeLoginMobile(u.mobile) === mobile);
       if (existingIdx === -1 && pw.length < 4) {
         showNoticeModal('Password Required', 'New staff accounts need a password of at least 4 characters.');
         return;
@@ -4383,7 +4541,7 @@
       const perms = {};
       ROLE_PERMISSIONS_DEF.forEach(d => {
         const el = document.getElementById('admPerm_' + d.key);
-        perms[d.key] = role === 'Admin' ? true : Boolean(el && el.checked);
+        perms[d.key] = isAdminRole(role) ? true : Boolean(el && el.checked);
       });
 
       const ok = await openAppConfirmModal({
@@ -4420,15 +4578,18 @@
     function onAdminRoleSelectChange() {
       const role = (document.getElementById('admStaffRole') || {}).value || 'Staff';
       const defaults = defaultPermsForRole(role);
+      const isAdm = isAdminRole(role);
       ROLE_PERMISSIONS_DEF.forEach(d => {
         const el = document.getElementById('admPerm_' + d.key);
-        if (el) { el.checked = defaults[d.key]; el.disabled = role === 'Admin'; }
+        if (el) { el.checked = defaults[d.key]; el.disabled = isAdm; }
       });
     }
 
     function loadStaffIntoAdminForm(mobile) {
-      const u = staffUsers.find(x => !x.deleted && x.mobile === mobile);
+      const normMob = normalizeLoginMobile(mobile);
+      const u = staffUsers.find(x => !x.deleted && normalizeLoginMobile(x.mobile) === normMob);
       if (!u) return;
+      const isAdm = isAdminRole(u.role);
       document.getElementById('admStaffName').value = u.name;
       document.getElementById('admStaffMobile').value = u.mobile;
       document.getElementById('admStaffRole').value = u.role;
@@ -4436,15 +4597,42 @@
       document.getElementById('admStaffActive').checked = u.active !== false;
       ROLE_PERMISSIONS_DEF.forEach(d => {
         const el = document.getElementById('admPerm_' + d.key);
-        if (el) { el.checked = u.role === 'Admin' ? true : Boolean(u.permissions && u.permissions[d.key]); el.disabled = u.role === 'Admin'; }
+        if (el) { el.checked = isAdm ? true : Boolean(u.permissions && u.permissions[d.key]); el.disabled = isAdm; }
       });
+    }
+
+    async function toggleStaffAccountActive(mobile) {
+      if (!requirePermission('canManageAdmin', 'Only Admin can lock or unlock staff accounts.')) return;
+      const normMob = normalizeLoginMobile(mobile);
+      const u = staffUsers.find(x => !x.deleted && normalizeLoginMobile(x.mobile) === normMob);
+      if (!u) return;
+      if (currentUser && normalizeLoginMobile(currentUser.mobile) === normMob && u.active) {
+        showNoticeModal('Action Blocked', 'You cannot lock the account currently signed in.');
+        return;
+      }
+      const nextActive = !u.active;
+      const ok = await openAppConfirmModal({
+        title: nextActive ? 'Unlock Staff Account' : 'Lock Staff Account',
+        message: `${nextActive ? 'Enable login access' : 'Lock login access'} for <strong>${esc(u.name)}</strong> (${esc(u.mobile)})?`,
+        confirmLabel: 'Confirm',
+        cancelLabel: 'Cancel',
+        tone: nextActive ? 'primary' : 'danger'
+      });
+      if (!ok) return;
+      u.active = nextActive;
+      u.updatedAt = Date.now();
+      persistAllKeys();
+      renderApp();
+      if (settings.autoSync !== false && getGasUrl()) scheduleBackgroundAutoSync();
+      showToast(`${u.name} account ${nextActive ? 'unlocked (Active)' : 'locked (Disabled)'}.`);
     }
 
     async function deleteStaffUser(mobile) {
       if (!requirePermission('canManageAdmin', 'Only Admin can remove staff.')) return;
-      const u = staffUsers.find(x => !x.deleted && x.mobile === mobile);
+      const normMob = normalizeLoginMobile(mobile);
+      const u = staffUsers.find(x => !x.deleted && normalizeLoginMobile(x.mobile) === normMob);
       if (!u) return;
-      if (currentUser && currentUser.mobile === mobile) {
+      if (currentUser && normalizeLoginMobile(currentUser.mobile) === normMob) {
         showNoticeModal('Action Blocked', 'You cannot delete the account currently signed in.');
         return;
       }
@@ -4578,14 +4766,15 @@
             <div class="panel">
               <strong>Registered Accounts (${staffUsers.filter(u => !u.deleted).length})</strong>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-                ${staffUsers.filter(u => !u.deleted).map(u => `
+                ${staffUsers.filter(u => !u.deleted).length === 0 ? '<div class="text-muted" style="font-size:12px;">No registered accounts yet. Use the form to add staff.</div>' : staffUsers.filter(u => !u.deleted).map(u => `
                   <div class="detail-kv" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <div>
-                      <strong>${esc(u.name)}</strong> <span class="role-chip ${u.role.toLowerCase()}">${esc(u.role)}</span>
-                      <div class="tabular text-muted" style="font-size:11.5px;">${esc(u.mobile)} &bull; ${u.active ? '<span class="text-emerald">Active</span>' : '<span class="text-rose">Disabled</span>'}</div>
+                      <strong>${esc(u.name)}</strong> <span class="role-chip ${String(u.role || '').toLowerCase()}">${esc(u.role)}</span>
+                      <div class="tabular text-muted" style="font-size:11.5px;">${esc(u.mobile)} &bull; ${u.active ? '<span class="text-emerald">Active</span>' : '<span class="text-rose">Locked</span>'}</div>
                     </div>
-                    <div style="display:flex;gap:5px;">
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
                       <button type="button" class="btn btn-sm btn-outline" onclick="loadStaffIntoAdminForm('${esc(u.mobile)}')">Edit</button>
+                      <button type="button" class="btn btn-sm ${u.active ? 'btn-amber-soft' : 'btn-blue-soft'}" onclick="toggleStaffAccountActive('${esc(u.mobile)}')">${u.active ? 'Lock' : 'Unlock'}</button>
                       <button type="button" class="btn btn-sm btn-danger-soft" onclick="deleteStaffUser('${esc(u.mobile)}')">Delete</button>
                     </div>
                   </div>
@@ -4600,7 +4789,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <div>
                 <strong style="font-size:15px;">Central Remote System Lock (8–10s Sync)</strong>
-                <div style="font-size:12px;color:#475569;">When locked, all non-Admin phones and laptops block viewing &amp; actions within ~9 seconds.</div>
+                <div style="font-size:12px;color:#475569;">When locked, all non-Admin phones and laptops block viewing &amp; actions within ~8 seconds.</div>
               </div>
               <span class="badge-inline" style="font-size:12px;padding:5px 12px;${systemLock.locked ? 'background:#fee2e2;color:#991b1b;' : 'background:#dcfce7;color:#047857;'}">${systemLock.locked ? 'LOCKED' : 'OPEN'}</span>
             </div>
@@ -4612,7 +4801,7 @@
               <button type="button" class="btn btn-danger" onclick="toggleRemoteSystemLock(true)">Lock All Devices Now</button>
               <button type="button" class="btn btn-primary" onclick="toggleRemoteSystemLock(false)">Unlock All Devices</button>
             </div>
-            <div style="font-size:11.5px;color:#64748b;">Background auto-sync runs every 9 seconds (including photos, staff permissions, and remote lock state) when connected to Google Sheets.</div>
+            <div style="font-size:11.5px;color:#64748b;">Background auto-sync runs every 8 seconds (including photos, staff permissions, and remote lock state) when connected to Google Sheets.</div>
           </div>
         `
         : `
@@ -4637,9 +4826,12 @@
         <div class="view-toolbar">
           <div>
             <h2 class="view-title">Admin Panel</h2>
-            <p class="view-subtitle">Edit/reverse EMI entries, manage staff accounts &amp; permissions, remote lock devices (8–10s), and product categories.</p>
+            <p class="view-subtitle">Edit/reverse EMI entries, manage staff accounts &amp; permissions, remote lock devices (8s), and product categories.</p>
           </div>
-          <button type="button" class="btn btn-outline" onclick="switchView('dashboard')">&larr; Back to Dashboard</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" onclick="openCloudSetupModal()">Script Setup / URL</button>
+            <button type="button" class="btn btn-outline" onclick="switchView('dashboard')">&larr; Back to Dashboard</button>
+          </div>
         </div>
         ${systemLock.locked ? `<div class="lock-banner"><span>Remote System Lock is ACTIVE for non-Admin devices.</span><button type="button" class="btn btn-sm btn-primary" onclick="toggleRemoteSystemLock(false)">Unlock Now</button></div>` : ''}
         <div class="admin-tabs">
@@ -4652,14 +4844,72 @@
       `;
     }
 
-    function startRealtimeAutoSync() {
-      if (autoSyncIntervalTimer) clearInterval(autoSyncIntervalTimer);
+    function isUserActivelyEditingForm() {
+      const editModalIds = ['customerModal', 'paymentModal', 'editPaymentModal', 'cloudSetupModal', 'pinModal'];
+      for (const id of editModalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) return true;
+      }
+      const active = document.activeElement;
+      if (active && active.tagName) {
+        const tag = active.tagName.toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      }
+      return false;
+    }
+
+    function stopRealtimeAutoSync(reason) {
+      if (autoSyncIntervalTimer) {
+        clearInterval(autoSyncIntervalTimer);
+        autoSyncIntervalTimer = null;
+        if (reason) console.info('[EV Auto-Sync] Stopped:', reason);
+      }
+    }
+
+    function startRealtimeAutoSync(reason) {
+      stopRealtimeAutoSync();
+      const url = getGasUrl();
+      if (settings.autoSync === false) {
+        console.info('[EV Auto-Sync] Waiting: Auto-Sync toggle is OFF.');
+        return false;
+      }
+      if (!url) {
+        console.info('[EV Auto-Sync] Waiting: Script URL is empty.');
+        return false;
+      }
+      console.info(`[EV Auto-Sync] Polling armed (${AUTO_SYNC_INTERVAL_MS}ms)${reason ? ' [' + reason + ']' : ''}.`);
       autoSyncIntervalTimer = setInterval(() => {
-        if (settings.autoSync === false || !getGasUrl()) return;
-        if (navigator && navigator.onLine === false) return;
-        if (cloudSyncInFlight) return;
+        if (settings.autoSync === false) {
+          stopRealtimeAutoSync('toggle turned OFF');
+          return;
+        }
+        const activeUrl = getGasUrl();
+        if (!activeUrl) {
+          stopRealtimeAutoSync('script URL cleared');
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          console.info('[EV Auto-Sync] Tick skipped: device offline.');
+          return;
+        }
+        if (document.hidden) return;
+        if (isCloudSyncStuck()) {
+          console.warn('[EV Auto-Sync] Clearing stuck cloudSyncInFlight lock (>20s).');
+          cloudSyncInFlight = false;
+          cloudSyncStartedAt = 0;
+        }
+        if (cloudSyncInFlight) {
+          console.info('[EV Auto-Sync] Tick skipped: sync already in progress.');
+          return;
+        }
+        if (isUserActivelyEditingForm()) {
+          console.info('[EV Auto-Sync] Tick paused: user actively editing form.');
+          return;
+        }
+        console.info('[EV Auto-Sync] Tick starting...');
         pushToCloud({ isAuto: true, silentInterval: true });
       }, AUTO_SYNC_INTERVAL_MS);
+      return true;
     }
 
     function commitAndRender(options) {
@@ -6088,31 +6338,107 @@ function doPost(e) {
   }
 }`;
 
-    function getGasUrl() {
-      const url = (settings.cloudUrl || '').trim();
-      if (url) return url;
-      try {
-        return (localStorage.getItem(GAS_URL_KEY) || '').trim();
-      } catch (e) {
-        return '';
+    const SYNC_FETCH_TIMEOUT_MS = 15000;
+    const SYNC_STUCK_LOCK_MS = 20000;
+    let cloudSyncInFlight = false;
+    let cloudSyncStartedAt = 0;
+    let cloudSyncQueued = false;
+    let cloudSyncQueuedManual = false;
+
+    function isCloudSyncStuck() {
+      return cloudSyncInFlight && cloudSyncStartedAt > 0 && (Date.now() - cloudSyncStartedAt > SYNC_STUCK_LOCK_MS);
+    }
+
+    function setSyncButtonBusy(isBusy) {
+      const btn = document.getElementById('syncCloudBtn');
+      const lbl = document.getElementById('syncCloudBtnLabel');
+      if (btn) {
+        btn.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+        btn.style.opacity = isBusy ? '0.78' : '1';
+      }
+      if (lbl) {
+        lbl.textContent = isBusy ? 'Syncing...' : 'Sync Cloud';
       }
     }
 
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const ms = Number(timeoutMs) || SYNC_FETCH_TIMEOUT_MS;
+      if (typeof AbortController === 'undefined') {
+        return fetch(url, options);
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => {
+        try { ctrl.abort(); } catch (e) {}
+      }, ms);
+      try {
+        return await fetch(url, Object.assign({}, options || {}, { signal: ctrl.signal }));
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Request timed out after ${Math.round(ms / 1000)}s`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function readStoredGasUrl() {
+      const keys = [GAS_URL_KEY, 'ev_finance_script_url', 'scriptUrl', 'gasUrl'];
+      try {
+        for (const k of keys) {
+          const val = (localStorage.getItem(k) || '').trim();
+          if (val) return val;
+        }
+        const sRaw = localStorage.getItem(SETTINGS_KEY);
+        if (sRaw) {
+          const parsed = JSON.parse(sRaw);
+          const candidate = String((parsed && (parsed.cloudUrl || parsed.scriptUrl || parsed.gasUrl)) || '').trim();
+          if (candidate) return candidate;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function getGasUrl() {
+      const url = (settings.cloudUrl || '').trim();
+      if (url) return url;
+      const stored = readStoredGasUrl();
+      if (stored) {
+        settings.cloudUrl = stored;
+        return stored;
+      }
+      return '';
+    }
+
     function setGasUrl(val) {
-      settings.cloudUrl = String(val || '').trim();
-      persistAllKeys();
+      const trimmed = String(val || '').trim();
+      settings.cloudUrl = trimmed;
+      persistAllKeys({ allowClearUrl: trimmed === '' });
       const viewInp = document.getElementById('cloudUrlInput');
       const modalInp = document.getElementById('cloudSetupUrlInput');
       if (viewInp && viewInp.value !== settings.cloudUrl) viewInp.value = settings.cloudUrl;
       if (modalInp && modalInp.value !== settings.cloudUrl) modalInp.value = settings.cloudUrl;
       syncCloudStatusUI();
+      if (settings.autoSync !== false && trimmed) {
+        startRealtimeAutoSync('url updated');
+      } else if (!trimmed) {
+        stopRealtimeAutoSync('url cleared');
+      }
     }
 
     function toggleAutoSync(enabled) {
       settings.autoSync = Boolean(enabled);
       persistAllKeys();
       syncCloudStatusUI();
-      showToast(settings.autoSync ? 'Auto-Sync enabled (ON).' : 'Auto-Sync paused (OFF).');
+      if (settings.autoSync) {
+        console.info('[EV Auto-Sync] Enabled by user.');
+        startRealtimeAutoSync('user toggled ON');
+        showToast('Auto-Sync enabled (every 8s).');
+        if (getGasUrl()) pushToCloud({ isAuto: true, silentInterval: true });
+      } else {
+        stopRealtimeAutoSync('user toggled OFF');
+        showToast('Auto-Sync paused (OFF).');
+      }
     }
 
     function syncCloudStatusUI(statusLabel, errDetail) {
@@ -6177,12 +6503,23 @@ function doPost(e) {
       const urlInp = document.getElementById('cloudSetupUrlInput');
       if (urlInp) setGasUrl(urlInp.value);
       closeCloudSetupModal();
-      showToast(getGasUrl() ? 'Sync URL saved in ev_finance_gas_url!' : 'Cleared Sync URL.');
-      if (getGasUrl()) startupCloudSync();
+      const url = getGasUrl();
+      showToast(url ? 'Sync URL saved in ev_finance_gas_url!' : 'Cleared Sync URL.');
+      if (url) {
+        startRealtimeAutoSync('url saved');
+        startupCloudSync();
+      } else {
+        stopRealtimeAutoSync('url cleared');
+      }
     }
 
-    let cloudSyncInFlight = false;
-    let cloudSyncQueued = false;
+    async function saveAndSyncFromModal() {
+      const urlInp = document.getElementById('cloudSetupUrlInput');
+      if (urlInp) setGasUrl(urlInp.value);
+      closeCloudSetupModal();
+      if (getGasUrl()) startRealtimeAutoSync('modal sync');
+      await syncCloudNow();
+    }
 
     function scheduleBackgroundAutoSync() {
       if (settings.autoSync === false || !getGasUrl()) return;
@@ -6193,14 +6530,36 @@ function doPost(e) {
       }, 250);
     }
 
-    async function syncCloudNow() {
-      const url = getGasUrl();
-      if (!url) {
-        openCloudSetupModal();
-        showToast('Paste your Google Apps Script Web App URL in Script Setup / URL.');
-        return;
+    async function syncCloudNow(ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      console.info('[EV Sync] Manual Sync Cloud triggered.');
+      try {
+        const url = getGasUrl();
+        if (!url) {
+          console.warn('[EV Sync] Aborted: no Apps Script URL configured.');
+          settings.lastSyncState = 'Sync Failed';
+          settings.lastSyncError = 'No URL';
+          syncCloudStatusUI('Sync Failed', 'No URL');
+          showToast('Cloud URL not configured. Open Admin Panel → Script Setup / URL.');
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          console.warn('[EV Sync] Device appears offline — attempting sync anyway so browser reports exact status.');
+        }
+        if (settings.autoSync !== false) {
+          startRealtimeAutoSync('manual sync');
+        }
+        showToast('Syncing with Google Sheets...');
+        await pushToCloud({ isAuto: false });
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'Unexpected sync error';
+        console.error('[EV Sync] Manual sync error:', err);
+        settings.lastSyncState = 'Sync Failed';
+        settings.lastSyncError = msg;
+        syncCloudStatusUI('Sync Failed', msg);
+        showToast(`Cloud Sync failed: ${msg}`);
       }
-      await pushToCloud({ isAuto: false });
     }
 
     function renderCloudView(container) {
@@ -6341,10 +6700,13 @@ function doPost(e) {
         )
       );
 
-      // Merge staffUsers by mobile + latest updatedAt
+      // Merge staffUsers by normalized last-10-digit mobile + latest updatedAt (never wipe Registered Accounts)
       if (cloudPayload && Array.isArray(cloudPayload.staffUsers)) {
         const sMap = new Map();
-        staffUsers.forEach(u => { if (u && u.mobile) sMap.set(u.mobile, u); });
+        staffUsers.forEach(u => {
+          const norm = normalizeStaffUser(u);
+          if (norm && norm.mobile) sMap.set(norm.mobile, norm);
+        });
         cloudPayload.staffUsers.map(normalizeStaffUser).filter(Boolean).forEach(u => {
           const prev = sMap.get(u.mobile);
           if (!prev || Number(u.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
@@ -6353,7 +6715,8 @@ function doPost(e) {
         });
         staffUsers = Array.from(sMap.values());
         if (currentUser) {
-          const refreshed = staffUsers.find(u => u.mobile === currentUser.mobile && !u.deleted && u.active);
+          const curMob = normalizeLoginMobile(currentUser.mobile);
+          const refreshed = staffUsers.find(u => normalizeLoginMobile(u.mobile) === curMob && !u.deleted && u.active);
           if (refreshed) currentUser = refreshed;
           else currentUser = null;
         }
@@ -6426,10 +6789,25 @@ function doPost(e) {
 
     async function startupCloudSync() {
       const url = getGasUrl();
-      if (!url) return;
+      if (!url) {
+        console.info('[EV Sync] Startup sync skipped: no Apps Script URL saved.');
+        return;
+      }
+      if (isCloudSyncStuck()) {
+        cloudSyncInFlight = false;
+        cloudSyncStartedAt = 0;
+      }
+      if (cloudSyncInFlight) {
+        console.info('[EV Sync] Startup sync skipped: sync already running.');
+        return;
+      }
+      console.info('[EV Sync] Startup sync started...');
+      cloudSyncInFlight = true;
+      cloudSyncStartedAt = Date.now();
+      setSyncButtonBusy(true);
       syncCloudStatusUI('Syncing...');
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const res = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data && data.status === 'error') throw new Error(data.message || 'Apps Script error');
@@ -6438,9 +6816,9 @@ function doPost(e) {
 
         // Strict clean-state policy: never re-seed sample/demo customers when empty
         // Signed-out shared-link devices stay read-only on startup (pulling staffUsers, lock, photos)
-        if (currentUser && mergeRes.localNeedsPush && settings.autoSync !== false && !(systemLock.locked && currentUser.role !== 'Admin')) {
+        if (currentUser && mergeRes.localNeedsPush && settings.autoSync !== false && !(systemLock.locked && !isAdminRole(currentUser))) {
           const { bodyStr } = buildCloudPayloadObject();
-          const postRes = await fetch(url, {
+          const postRes = await fetchWithTimeout(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: bodyStr
@@ -6458,48 +6836,80 @@ function doPost(e) {
         commitAndRender({ skipAutoSync: true });
         syncAuthAndLockOverlays();
         syncCloudStatusUI('Synced');
+        console.info(`[EV Sync] Startup sync succeeded (${db.length} customers).`);
       } catch (err) {
-        console.warn('Startup cloud sync failed:', err);
+        console.warn('[EV Sync] Startup cloud sync failed:', err);
         settings.lastSyncState = 'Sync Failed';
         settings.lastSyncError = (err && err.message) ? err.message : 'Network error';
         persistAllKeys();
         syncCloudStatusUI('Sync Failed', settings.lastSyncError);
+      } finally {
+        cloudSyncInFlight = false;
+        cloudSyncStartedAt = 0;
+        setSyncButtonBusy(false);
+        if (cloudSyncQueued) {
+          const runManual = cloudSyncQueuedManual;
+          cloudSyncQueued = false;
+          cloudSyncQueuedManual = false;
+          setTimeout(() => pushToCloud({ isAuto: !runManual }), 150);
+        }
       }
     }
 
     async function pushToCloud(opts) {
       const isAuto = Boolean(opts && opts.isAuto);
+      const isSilentInterval = Boolean(opts && opts.silentInterval);
+      const tag = isAuto ? '[EV Auto-Sync]' : '[EV Sync]';
       const url = getGasUrl();
       if (!url) {
+        console.warn(`${tag} Aborted: script URL not configured.`);
+        settings.lastSyncState = 'Sync Failed';
+        settings.lastSyncError = 'No URL';
+        syncCloudStatusUI('Sync Failed', 'No URL');
         if (!isAuto) {
-          openCloudSetupModal();
-          showToast('Please paste your Google Apps Script Web App URL first.');
+          showToast('Cloud URL not configured. Open Admin Panel → Script Setup / URL.');
         }
         return;
       }
+      if (isCloudSyncStuck()) {
+        console.warn(`${tag} Force-resetting stuck sync lock (>20s).`);
+        cloudSyncInFlight = false;
+        cloudSyncStartedAt = 0;
+      }
       if (cloudSyncInFlight) {
         cloudSyncQueued = true;
+        if (!isAuto) {
+          cloudSyncQueuedManual = true;
+          console.info(`${tag} Sync already running — queued manual sync.`);
+          showToast('Sync already running — queued a fresh sync...');
+        } else {
+          console.info(`${tag} Sync already running — queued background sync.`);
+        }
         return;
       }
       cloudSyncInFlight = true;
+      cloudSyncStartedAt = Date.now();
+      setSyncButtonBusy(true);
+      console.info(`${tag} Starting GET+merge${isSilentInterval ? ' (auto poll)' : ' + POST'}...`);
       const statusEl = document.getElementById('cloudStatusBox');
       if (statusEl) statusEl.innerHTML = isAuto ? 'Merging &amp; auto-syncing with Google Sheets...' : 'Merging &amp; syncing with Google Sheets...';
       syncCloudStatusUI('Syncing...');
 
       try {
         // Step 1: Always GET latest records & deletedIds from Google Sheets BEFORE pushing (zero overwrites)
-        const getRes = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const getRes = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!getRes.ok) throw new Error('GET HTTP ' + getRes.status);
         const cloudData = await getRes.json();
         if (cloudData && cloudData.status === 'error') throw new Error(cloudData.message || 'Apps Script GET error');
 
         mergeCloudStateIntoLocal(cloudData);
         persistAllKeys();
-        renderApp();
+        if (!isUserActivelyEditingForm()) renderApp();
+        else syncAuthAndLockOverlays();
 
-        const isSilentReadOnly = Boolean(opts && opts.silentInterval) && (
+        const isSilentReadOnly = isSilentInterval && (
           !currentUser ||
-          (systemLock.locked && currentUser.role !== 'Admin')
+          (systemLock.locked && !isAdminRole(currentUser))
         );
         if (isSilentReadOnly) {
           settings.lastCloudSync = new Date().toLocaleString('en-IN');
@@ -6507,12 +6917,13 @@ function doPost(e) {
           settings.lastSyncError = '';
           persistAllKeys();
           syncCloudStatusUI('Auto-Synced');
+          console.info(`${tag} Read-only poll succeeded (${db.length} customers).`);
           return;
         }
 
-        // Step 2: Push complete combined array back to Google Sheets
-        const { bodyStr, photoTrimmed } = buildCloudPayloadObject();
-        const postRes = await fetch(url, {
+        // Step 2: Push complete combined state (staffUsers, customers, deletedIds, systemLock, sampleCleared, categories, photos) back to Google Sheets
+        const { bodyStr } = buildCloudPayloadObject();
+        const postRes = await fetchWithTimeout(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: bodyStr
@@ -6527,15 +6938,21 @@ function doPost(e) {
         settings.lastCloudSync = new Date().toLocaleString('en-IN');
         settings.lastSyncState = isAuto ? 'Auto-Synced' : 'Synced';
         settings.lastSyncError = '';
-        commitAndRender({ skipAutoSync: true });
-        syncCloudStatusUI(settings.lastSyncState);
-        if (isAuto) {
-          if (!(opts && opts.silentInterval)) showToast(`Auto-Synced (${db.length} Customers)`);
+        if (isUserActivelyEditingForm()) {
+          persistAllKeys();
+          syncAuthAndLockOverlays();
         } else {
-          showToast(`Synced ${db.length} Customers & photos to Google Sheets!`);
+          commitAndRender({ skipAutoSync: true });
+        }
+        syncCloudStatusUI(settings.lastSyncState);
+        console.info(`${tag} Succeeded (${db.length} customers).`);
+        if (isAuto) {
+          if (!isSilentInterval) showToast(`Auto-Synced (${db.length} Customers)`);
+        } else {
+          showToast('Cloud synced successfully');
         }
       } catch (err) {
-        console.error(err);
+        console.error(`${tag} Failed:`, err);
         const errMsg = (err && err.message) ? err.message : 'Check Apps Script URL & internet';
         settings.lastSyncState = 'Sync Failed';
         settings.lastSyncError = errMsg;
@@ -6543,12 +6960,16 @@ function doPost(e) {
         syncCloudStatusUI('Sync Failed', errMsg);
         const statusNow = document.getElementById('cloudStatusBox');
         if (statusNow) statusNow.innerHTML = `<span class="text-rose">Cloud Sync failed: ${esc(errMsg)}. Local data safely saved.</span>`;
-        if (!isAuto) showToast(`Cloud Sync failed: ${errMsg}`);
+        if (!isSilentInterval) showToast(`Cloud Sync failed: ${errMsg}`);
       } finally {
         cloudSyncInFlight = false;
+        cloudSyncStartedAt = 0;
+        setSyncButtonBusy(false);
         if (cloudSyncQueued) {
+          const runManual = cloudSyncQueuedManual;
           cloudSyncQueued = false;
-          setTimeout(() => pushToCloud({ isAuto: true }), 150);
+          cloudSyncQueuedManual = false;
+          setTimeout(() => pushToCloud({ isAuto: !runManual }), 150);
         }
       }
     }
@@ -6556,16 +6977,17 @@ function doPost(e) {
     async function pullFromCloud() {
       const url = getGasUrl();
       if (!url) {
-        openCloudSetupModal();
-        showToast('Please paste your Google Apps Script Web App URL first.');
+        console.warn('[EV Sync] Pull aborted: script URL not configured.');
+        showToast('Cloud URL not configured. Open Admin Panel → Script Setup / URL.');
         return;
       }
+      console.info('[EV Sync] Pulling records from Google Sheets...');
       const statusEl = document.getElementById('cloudStatusBox');
       if (statusEl) statusEl.innerHTML = 'Pulling &amp; merging records from Google Sheets...';
       syncCloudStatusUI('Syncing...');
 
       try {
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const res = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!res.ok) throw new Error('GET HTTP ' + res.status);
         const data = await res.json();
         if (data && data.status === 'error') throw new Error(data.message || 'Apps Script error');
@@ -6576,9 +6998,10 @@ function doPost(e) {
         settings.lastSyncError = '';
         commitAndRender({ skipAutoSync: true });
         syncCloudStatusUI('Synced');
+        console.info(`[EV Sync] Pull succeeded (${db.length} customers).`);
         showToast(`Cloud Sync complete! ${db.length} Customers synced across devices.`);
       } catch (err) {
-        console.error(err);
+        console.error('[EV Sync] Pull failed:', err);
         const errMsg = (err && err.message) ? err.message : 'Network or Apps Script error';
         settings.lastSyncState = 'Sync Failed';
         settings.lastSyncError = errMsg;
@@ -8857,7 +9280,10 @@ function doPost(e) {
     // =========================================================================
     // 18. BOOTSTRAP
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    let __evAppBootstrapped = false;
+    function bootstrapApp() {
+      if (__evAppBootstrapped) return;
+      __evAppBootstrapped = true;
       initDynamicPWA();
       initDraggableModals();
       startLiveClock();
@@ -8871,14 +9297,30 @@ function doPost(e) {
       syncAuthAndLockOverlays();
       renderApp();
       startupCloudSync();
-      startRealtimeAutoSync();
+      startRealtimeAutoSync('app init');
       window.addEventListener('online', () => {
-        if (getGasUrl() && settings.autoSync !== false) pushToCloud({ isAuto: true, silentInterval: true });
+        console.info('[EV Auto-Sync] Network back online — re-arming polling.');
+        startRealtimeAutoSync('online event');
+        if (getGasUrl() && settings.autoSync !== false && !isUserActivelyEditingForm()) {
+          pushToCloud({ isAuto: true, silentInterval: true });
+        }
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && getGasUrl() && settings.autoSync !== false) pushToCloud({ isAuto: true, silentInterval: true });
+        if (!document.hidden) {
+          console.info('[EV Auto-Sync] Tab visible — re-arming polling.');
+          startRealtimeAutoSync('visibilitychange');
+          if (getGasUrl() && settings.autoSync !== false && !isUserActivelyEditingForm()) {
+            pushToCloud({ isAuto: true, silentInterval: true });
+          }
+        }
       });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
   </script>
 
 
