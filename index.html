@@ -1364,7 +1364,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">02:45:00 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">03:48:10 pm</span>
           <span id="liveClockDate" class="clock-date tabular">24 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow(event)" title="Sync with Google Sheets now" aria-busy="true" style="opacity: 0.78;">
@@ -1501,7 +1501,7 @@
   <main id="appMain" class="main-wrap"></main>
 
   <!-- Modal: New / Edit Customer Registration -->
-  <div id="customerModal" class="modal-overlay no-print hidden" style="z-index:9995;">
+  <div id="customerModal" class="modal-overlay hidden no-print" style="z-index:9995;">
     <div class="modal-box">
       <div class="modal-head" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div class="brand-lockup">
@@ -1549,7 +1549,9 @@
               </div>
               <div class="cust-form-field">
                 <label class="field-label">Auto CIBIL Score (Payment-Driven)</label>
-                <div id="fCibilAutoBadge" style="min-height:46px;display:flex;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:14px;font-weight:700;color:#475569;box-sizing:border-box;"><span class="text-amber">650 (Fair)</span> • Base 650, updates on EMI</div>
+                <div id="fCibilAutoBadge" style="min-height:46px;display:flex;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:14px;font-weight:700;color:#475569;box-sizing:border-box;">
+                  650 (Fair) • Updates on EMI
+                </div>
               </div>
               <div class="cust-form-field cust-field-full">
                 <label class="field-label">Address / Village &amp; District *</label>
@@ -1681,7 +1683,9 @@
             <div class="cust-form-grid">
               <div class="cust-form-field">
                 <label class="field-label">Product Category *</label>
-                <select id="fEvCat" class="field-select" required="" onchange="onEvCategorySelectChange()"><option value="Electric Scooter">Electric Scooter</option><option value="E-Rickshaw">E-Rickshaw</option><option value="Electric Cycle">Electric Cycle</option><option value="Electric Loader">Electric Loader</option><option value="__add_custom__">+ Add Custom Category...</option></select>
+                <select id="fEvCat" class="field-select" required="" onchange="onEvCategorySelectChange()">
+                  <option value="Electric Scooter" selected="">Electric Scooter</option>
+                </select>
                 <div id="fCustomCatRow" class="hidden" style="display:flex;gap:6px;margin-top:8px;">
                   <input type="text" id="fCustomCatInput" class="field-input" placeholder="Enter new category name" style="flex:1;">
                   <button type="button" class="btn btn-sm btn-primary" onclick="addCustomCategoryFromForm()">Add</button>
@@ -2079,7 +2083,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar no-print hidden">Signed in as Mojor Ali Akond (Admin)</div>
+  <div id="toastBar" class="toast-bar no-print hidden">App password saved!</div>
 
   <!-- Modal: Unified Contextual Confirmation / Notice Popup -->
   <div id="appConfirmModal" class="modal-overlay hidden no-print" style="z-index:25000;">
@@ -2164,8 +2168,55 @@
     </div>
   </div>
 
-  <!-- Fullscreen Overlay: Mobile-First Staff Login & First-Run Owner Setup -->
-  <div id="authLoginOverlay" class="fullscreen-gate no-print hidden" role="dialog" aria-modal="true" aria-label="Staff Login">
+  <!-- Fullscreen Overlay: One-Step Password-Only Lock / Setup Form (No Mobile Verification) -->
+  <div id="devicePassGate" class="fullscreen-gate no-print hidden" style="z-index: 20500; display: none;" role="dialog" aria-modal="true" aria-label="EV Finance Lock">
+    <div style="width:100%;max-width:420px;margin:0 auto;padding:22px;border:1px solid #d1d5db;border-radius:16px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,0.4);font-family:system-ui,-apple-system,sans-serif;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e5e7eb;">
+        <div class="brand-icon-box" style="width:40px;height:40px;flex-shrink:0;background:#0f172a;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+            <circle cx="15" cy="45" r="8.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.4"></circle>
+            <circle cx="49" cy="45" r="8.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.4"></circle>
+            <path d="M10 35C11 29 17 27 25 27L28 38H38L41 22C41 20 44 19 46 21L49 34L42 40H21C16 40 12 38 10 35Z" fill="#ffffff"></path>
+            <ellipse cx="47.5" cy="21.5" rx="2.3" ry="2.8" fill="#fde047"></ellipse>
+          </svg>
+        </div>
+        <div>
+          <h3 id="passGateTitle" style="margin:0;font-size:18px;font-weight:800;color:#111827;">Set App Password</h3>
+          <div style="font-size:11px;font-weight:700;color:#1d4ed8;letter-spacing:0.06em;">AKAND ENTERPRISE • EV FINANCE</div>
+        </div>
+      </div>
+
+      <p id="passGateDesc" style="margin:0 0 14px;font-size:13px;line-height:1.45;color:#4b5563;">প্রথমবার একটি পাসওয়ার্ড সেট করুন। পরে বের হলে শুধু এই পাসওয়ার্ড দিয়েই খুলবেন।</p>
+
+      <form id="devicePassForm" autocomplete="off">
+        <label for="devicePassInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#111827;">
+          Password
+        </label>
+        <input id="devicePassInput" type="password" required="" minlength="4" autocomplete="new-password" placeholder="পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;margin-bottom:10px;min-height:46px;" aria-autocomplete="list">
+
+        <div id="confirmPassWrap" style="display: block; margin-bottom: 10px;">
+          <label for="deviceConfirmInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#111827;">
+            Confirm Password
+          </label>
+          <input id="deviceConfirmInput" type="password" autocomplete="new-password" placeholder="আবার একই পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9ca3af;border-radius:8px;font-size:16px;min-height:46px;" required="">
+        </div>
+
+        <div id="passGateError" style="min-height:18px;font-size:13px;font-weight:600;color:#b91c1c;margin-bottom:10px;"></div>
+
+        <button id="passGateSubmit" type="submit" style="width:100%;padding:12px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:700;cursor:pointer;min-height:46px;">Set Password &amp; Open</button>
+      </form>
+
+      <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280;">
+        <span id="passGateStatus">Local device lock</span>
+        <button id="resetDevicePassBtn" type="button" style="background:none;border:0;color:#b91c1c;text-decoration:underline;cursor:pointer;padding:0;font-size:12px;font-weight:600;">
+          Reset Password
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legacy Fullscreen Overlay: Mobile-First Staff Login (kept hidden under one-step password lock) -->
+  <div id="authLoginOverlay" class="fullscreen-gate hidden no-print" role="dialog" aria-modal="true" aria-label="Staff Login">
     <div class="gate-card">
       <div class="gate-head">
         <div class="brand-icon-box" style="width:42px;height:42px;">
@@ -2202,7 +2253,7 @@
           </div>
           <div>
             <label class="field-label">Password *</label>
-            <input type="password" id="loginPasswordInput" name="ev_login_pwd_verify" autocomplete="new-password" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStaffLogin();}" style="font-size:16px;min-height:46px;" aria-autocomplete="list">
+            <input type="password" id="loginPasswordInput" name="ev_login_pwd_verify" autocomplete="new-password" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStaffLogin();}" style="font-size:16px;min-height:46px;">
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" id="loginSwitchAccountBtn" class="btn btn-outline" style="flex:1;justify-content:center;min-height:44px;" onclick="switchBoundAccount()">Switch Account / Change Number</button>
@@ -3928,7 +3979,20 @@
       }
 
       if (!loginOverlay || !lockOverlay) return;
-      if (!currentUser) {
+      const deviceGate = document.getElementById('devicePassGate');
+      if (deviceGate) {
+        // Under one-step password-only mode, never show the mobile verification overlay
+        loginOverlay.classList.add('hidden');
+        if (!currentUser) {
+          lockOverlay.classList.add('hidden');
+          deviceGate.style.display = 'flex';
+          deviceGate.classList.remove('hidden');
+          return;
+        } else {
+          deviceGate.style.display = 'none';
+          deviceGate.classList.add('hidden');
+        }
+      } else if (!currentUser) {
         loginOverlay.classList.remove('hidden');
         lockOverlay.classList.add('hidden');
         // Never auto-show First-Time Admin Setup on shared links; only show when explicitly toggled via hidden Admin Recovery link
@@ -4360,10 +4424,13 @@
       isOwnerUnlocked = false;
       window.__forcePhoneVerifyStep = false;
       currentView = 'dashboard';
-      const pw = document.getElementById('loginPasswordInput');
-      if (pw) pw.value = '';
-      // Keep ev_bound_user intact so next sign-in opens directly to Password-only screen
-      resetLoginMobileStep();
+      if (typeof window.lockEvFinanceApp === 'function') {
+        window.lockEvFinanceApp();
+      } else {
+        const pw = document.getElementById('loginPasswordInput');
+        if (pw) pw.value = '';
+        resetLoginMobileStep();
+      }
       syncAuthAndLockOverlays();
       renderApp();
     }
@@ -9294,6 +9361,7 @@ function doPost(e) {
         if (qp.get('admin_setup') === '1') window.__showAdminRecoverySetup = true;
       } catch (e) {}
       syncCloudStatusUI();
+      initDevicePassGate();
       syncAuthAndLockOverlays();
       renderApp();
       startupCloudSync();
@@ -9314,6 +9382,164 @@ function doPost(e) {
           }
         }
       });
+    }
+
+    // One-Step Password-Only Device Lock / Setup Form (No Mobile Verification)
+    let __devicePassGateBound = false;
+    function initDevicePassGate() {
+      const PASS_HASH_KEY = 'ev_finance_device_pass_hash_v1';
+      const SESSION_KEY = 'ev_finance_unlocked_session_v1';
+
+      const gate = document.getElementById('devicePassGate');
+      const form = document.getElementById('devicePassForm');
+      const titleEl = document.getElementById('passGateTitle');
+      const descEl = document.getElementById('passGateDesc');
+      const passInput = document.getElementById('devicePassInput');
+      const confirmWrap = document.getElementById('confirmPassWrap');
+      const confirmInput = document.getElementById('deviceConfirmInput');
+      const errorEl = document.getElementById('passGateError');
+      const submitBtn = document.getElementById('passGateSubmit');
+      const resetBtn = document.getElementById('resetDevicePassBtn');
+      if (!gate || !form || !passInput || !confirmInput || !confirmWrap || !titleEl || !descEl || !errorEl || !submitBtn || !resetBtn) return;
+
+      async function sha256(text) {
+        try {
+          if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function' && typeof TextEncoder !== 'undefined') {
+            const buf = new TextEncoder().encode(text);
+            const digest = await crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(digest))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('');
+          }
+        } catch (e) {}
+        return sha256HexSync(String(text || ''));
+      }
+
+      function buildUnlockedSessionUser() {
+        const bound = getBoundUser();
+        if (bound) {
+          const matched = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === bound.phone);
+          if (matched && matched.active) return matched;
+        }
+        return {
+          id: 'DEVICE-OWNER',
+          name: (bound && bound.name) ? bound.name : 'Owner',
+          mobile: (bound && bound.phone) ? bound.phone : '',
+          role: 'Admin',
+          active: true,
+          permissions: defaultPermsForRole('Admin')
+        };
+      }
+
+      function showApp() {
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+        gate.style.display = 'none';
+        gate.classList.add('hidden');
+        const activeUser = buildUnlockedSessionUser();
+        currentUser = activeUser;
+        isOwnerUnlocked = isAdminRole(activeUser);
+        syncAuthAndLockOverlays();
+        renderApp();
+      }
+
+      function syncMode() {
+        let hasPass = false;
+        try { hasPass = Boolean(localStorage.getItem(PASS_HASH_KEY)); } catch (e) {}
+        errorEl.textContent = '';
+        passInput.value = '';
+        confirmInput.value = '';
+        gate.style.display = 'flex';
+        gate.classList.remove('hidden');
+
+        if (!hasPass) {
+          titleEl.textContent = 'Set App Password';
+          descEl.textContent = 'প্রথমবার একটি পাসওয়ার্ড সেট করুন। পরে বের হলে শুধু এই পাসওয়ার্ড দিয়েই খুলবেন।';
+          confirmWrap.style.display = 'block';
+          confirmInput.required = true;
+          submitBtn.textContent = 'Set Password & Open';
+        } else {
+          titleEl.textContent = 'Unlock EV Finance';
+          descEl.textContent = 'আপনার সেট করা পাসওয়ার্ড দিয়ে অ্যাপ খুলুন।';
+          confirmWrap.style.display = 'none';
+          confirmInput.required = false;
+          submitBtn.textContent = 'Unlock';
+        }
+      }
+
+      if (!__devicePassGateBound) {
+        __devicePassGateBound = true;
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          errorEl.textContent = '';
+
+          const pass = passInput.value.trim();
+          let savedHash = '';
+          try { savedHash = localStorage.getItem(PASS_HASH_KEY) || ''; } catch (err) {}
+
+          if (!savedHash) {
+            const confirmPass = confirmInput.value.trim();
+            if (pass.length < 4) {
+              errorEl.textContent = 'কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।';
+              return;
+            }
+            if (pass !== confirmPass) {
+              errorEl.textContent = 'দুইটি পাসওয়ার্ড মিলছে না।';
+              return;
+            }
+            const hash = await sha256(pass);
+            try { localStorage.setItem(PASS_HASH_KEY, hash); } catch (err) {}
+            showToast('App password saved!');
+            showApp();
+            return;
+          }
+
+          const inputHash = await sha256(pass);
+          if (inputHash !== savedHash) {
+            errorEl.textContent = 'পাসওয়ার্ড ভুল হয়েছে।';
+            return;
+          }
+          showApp();
+        });
+
+        resetBtn.addEventListener('click', async () => {
+          const ok = await openAppConfirmModal({
+            title: 'Reset Password',
+            message: 'এই ডিভাইসের সেভ করা পাসওয়ার্ড মুছে নতুন করে সেট করতে চান?',
+            confirmLabel: 'Reset',
+            cancelLabel: 'Cancel',
+            tone: 'danger'
+          });
+          if (!ok) return;
+          try {
+            localStorage.removeItem(PASS_HASH_KEY);
+            sessionStorage.removeItem(SESSION_KEY);
+          } catch (err) {}
+          currentUser = null;
+          isOwnerUnlocked = false;
+          syncMode();
+          showToast('Password reset. Set a new password.');
+        });
+      }
+
+      window.lockEvFinanceApp = function () {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+        currentUser = null;
+        isOwnerUnlocked = false;
+        syncMode();
+      };
+
+      let unlockedInSession = false;
+      let hasSavedPass = false;
+      try {
+        unlockedInSession = sessionStorage.getItem(SESSION_KEY) === '1';
+        hasSavedPass = Boolean(localStorage.getItem(PASS_HASH_KEY));
+      } catch (e) {}
+
+      if (unlockedInSession && hasSavedPass) {
+        showApp();
+      } else {
+        syncMode();
+      }
     }
 
     if (document.readyState === 'loading') {
