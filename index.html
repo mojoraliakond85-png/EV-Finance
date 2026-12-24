@@ -1364,7 +1364,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">11:57:12 am</span>
+          <span id="liveClockTime" class="clock-time tabular">12:56:49 pm</span>
           <span id="liveClockDate" class="clock-date tabular">24 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow()" title="Sync with Google Sheets now">
@@ -1957,14 +1957,14 @@
   </div>
 
   <!-- Modal: Delete Confirmation (Cancel / Delete) -->
-  <div id="confirmDeleteModal" class="modal-overlay no-print hidden" style="z-index:10004;">
+  <div id="confirmDeleteModal" class="modal-overlay hidden no-print" style="z-index:10004;">
     <div class="modal-box modal-sm">
       <div class="modal-head" style="background:#991b1b;" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div style="font-weight:800;font-size:15px;">Confirm Deletion</div>
         <button type="button" class="close-x" onclick="closeDeleteConfirm()">×</button>
       </div>
       <div class="modal-body">
-        <p id="deleteConfirmMsg" style="margin:0;font-size:13.5px;color:#0f172a;line-height:1.5;">Are you sure you want to permanently delete <strong>Ranjit Saikia</strong> (AK/EVF/2025/031) and all payment history? This cannot be undone.</p>
+        <p id="deleteConfirmMsg" style="margin:0;font-size:13.5px;color:#0f172a;line-height:1.5;"></p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeDeleteConfirm()">Cancel</button>
@@ -2086,7 +2086,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar no-print hidden">Customer record deleted permanently.</div>
+  <div id="toastBar" class="toast-bar no-print hidden">Downloaded single-file index.html for offline &amp; GitHub Pages!</div>
 
   <!-- Modal: Unified Contextual Confirmation / Notice Popup -->
   <div id="appConfirmModal" class="modal-overlay hidden no-print" style="z-index:25000;">
@@ -2222,26 +2222,29 @@
         <div id="loginErrorMsg" class="hidden" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:12.5px;font-weight:700;padding:8px 10px;border-radius:8px;"></div>
 
         <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#64748b;">
-          <button type="button" class="btn btn-sm btn-outline" onclick="openCloudSetupModal()">Sync Setup URL</button>
-          <span id="loginSyncHint">Ready offline &amp; cloud</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="openCloudSetupModal()">Sync Setup URL</button>
+            <button type="button" onclick="toggleAdminRecoverySetup(true)" style="background:none;border:none;padding:0;font-size:11px;color:#94a3b8;text-decoration:underline;cursor:pointer;">Admin Recovery</button>
+          </div>
+          <span id="loginSyncHint">Synced · 4 users</span>
         </div>
       </div>
 
-      <!-- First-Run Owner Setup (when no staff users exist yet) -->
+      <!-- Hidden Admin Recovery / Bootstrap (never shown automatically to collectors) -->
       <form id="loginSetupView" class="gate-body hidden" onsubmit="submitFirstRunOwnerSetup(event)">
         <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.45;">
-          <strong>First-Time Setup:</strong> Create the Owner / Admin account to secure login, staff permissions, and remote lock controls.
+          <strong>Admin Recovery / Setup:</strong> Create or recover an Owner / Admin account for managing staff permissions and remote lock controls.
         </div>
         <div>
-          <label class="field-label">Owner Full Name *</label>
+          <label class="field-label">Admin Full Name *</label>
           <input type="text" id="setupOwnerName" class="field-input" required="" placeholder="e.g. Akand Owner" style="font-size:16px;min-height:46px;">
         </div>
         <div>
-          <label class="field-label">Owner Mobile Number (10 Digits) *</label>
+          <label class="field-label">Admin Mobile Number (10 Digits) *</label>
           <input type="tel" id="setupOwnerMobile" class="field-input tabular" required="" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" style="font-size:16px;min-height:46px;">
         </div>
         <div>
-          <label class="field-label">Create Admin Password (4+ chars) *</label>
+          <label class="field-label">Admin Password (4+ chars) *</label>
           <input type="password" id="setupOwnerPassword" class="field-input" required="" minlength="4" placeholder="Choose a strong password" style="font-size:16px;min-height:46px;">
         </div>
         <div>
@@ -2249,10 +2252,10 @@
           <input type="password" id="setupOwnerPasswordConfirm" class="field-input" required="" minlength="4" placeholder="Re-enter password" style="font-size:16px;min-height:46px;">
         </div>
         <div id="setupOwnerError" class="hidden" style="color:#b91c1c;font-size:12px;font-weight:700;"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;min-height:46px;">Create Admin Account &amp; Enter</button>
-        <div style="text-align:center;font-size:11.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;">
-          Already set up on another device?
-          <button type="button" class="btn btn-sm btn-outline" style="margin-left:6px;" onclick="openCloudSetupModal()">Connect Sheet URL</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;min-height:46px;">Save Admin Account &amp; Enter</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="toggleAdminRecoverySetup(false)">← Back to Login</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="openCloudSetupModal()">Connect Sheet URL</button>
         </div>
       </form>
     </div>
@@ -3800,7 +3803,7 @@
       if (role === 'Admin') {
         return ROLE_PERMISSIONS_DEF.reduce((o, d) => { o[d.key] = true; return o; }, {});
       }
-      if (role === 'Manager') {
+      if (role === 'Manager' || role === 'Supervisor') {
         return {
           canAddCustomer: true, canEditCustomer: true, canDeleteCustomer: false,
           canCollectEmi: true, canEditPayments: false, canWaiveFine: true,
@@ -3818,7 +3821,9 @@
       if (!raw || typeof raw !== 'object') return null;
       const mobile = String(raw.mobile || '').replace(/\D/g, '').slice(-10);
       if (!mobile) return null;
-      const role = (raw.role === 'Admin' || raw.role === 'Manager' || raw.role === 'Staff') ? raw.role : 'Staff';
+      const allowedRoles = ['Admin', 'Supervisor', 'Manager', 'Collector', 'Staff'];
+      const rawRole = String(raw.role || '').trim();
+      const role = allowedRoles.find(r => r.toLowerCase() === rawRole.toLowerCase()) || 'Staff';
       const basePerms = defaultPermsForRole(role);
       const perms = {};
       ROLE_PERMISSIONS_DEF.forEach(d => {
@@ -3887,11 +3892,25 @@
         adminBtn.classList.toggle('hidden', !(currentUser && hasPermission('canManageAdmin')));
       }
 
+      const loginHint = document.getElementById('loginSyncHint');
+      if (loginHint) {
+        if (getGasUrl()) {
+          loginHint.textContent = activeUsers.length > 0
+            ? `Synced · ${activeUsers.length} user${activeUsers.length === 1 ? '' : 's'}`
+            : 'Cloud connected · ready';
+        } else if (activeUsers.length > 0) {
+          loginHint.textContent = `Offline cache · ${activeUsers.length} user${activeUsers.length === 1 ? '' : 's'}`;
+        } else {
+          loginHint.textContent = 'Ready offline & cloud';
+        }
+      }
+
       if (!loginOverlay || !lockOverlay) return;
       if (!currentUser) {
         loginOverlay.classList.remove('hidden');
         lockOverlay.classList.add('hidden');
-        if (activeUsers.length === 0) {
+        // Never auto-show First-Time Admin Setup on shared links; only show when explicitly toggled via hidden Admin Recovery link
+        if (window.__showAdminRecoverySetup === true) {
           if (stdView) stdView.classList.add('hidden');
           if (setupView) setupView.classList.remove('hidden');
         } else {
@@ -3917,6 +3936,20 @@
       }
     }
 
+    function toggleAdminRecoverySetup(show) {
+      window.__showAdminRecoverySetup = Boolean(show);
+      const err = document.getElementById('setupOwnerError');
+      if (err) err.classList.add('hidden');
+      syncAuthAndLockOverlays();
+      if (show) {
+        const n = document.getElementById('setupOwnerName');
+        if (n) n.focus();
+      } else {
+        const m = document.getElementById('loginMobileInput');
+        if (m) m.focus();
+      }
+    }
+
     function onLoginMobileInput(val) {
       const digits = String(val || '').replace(/\D/g, '').slice(0, 10);
       const inp = document.getElementById('loginMobileInput');
@@ -3926,18 +3959,46 @@
       if (digits.length === 10) verifyLoginMobile();
     }
 
-    function verifyLoginMobile() {
+    async function verifyLoginMobile() {
       const inp = document.getElementById('loginMobileInput');
       const errEl = document.getElementById('loginErrorMsg');
+      const loginHint = document.getElementById('loginSyncHint');
       const mobile = inp ? String(inp.value || '').replace(/\D/g, '').slice(0, 10) : '';
       if (mobile.length !== 10) {
         if (errEl) { errEl.textContent = 'Enter a valid 10-digit registered mobile number.'; errEl.classList.remove('hidden'); }
         return;
       }
-      const found = staffUsers.find(u => !u.deleted && u.mobile === mobile);
+      let found = staffUsers.find(u => !u.deleted && u.mobile === mobile);
+
+      // If not found in offline cache and a cloud sync URL is configured, pull latest staffUsers live before rejecting
+      if (!found && getGasUrl() && !window.__loginLookupFetching) {
+        window.__loginLookupFetching = true;
+        if (loginHint) loginHint.textContent = 'Checking cloud staff directory...';
+        try {
+          const url = getGasUrl();
+          const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.status !== 'error') {
+              mergeCloudStateIntoLocal(data);
+              persistAllKeys();
+              syncAuthAndLockOverlays();
+              found = staffUsers.find(u => !u.deleted && u.mobile === mobile);
+            }
+          }
+        } catch (err) {
+          console.warn('Login cloud lookup failed:', err);
+        } finally {
+          window.__loginLookupFetching = false;
+        }
+      }
+
       if (!found) {
         matchedLoginUser = null;
-        if (errEl) { errEl.textContent = 'Mobile number not registered. Contact Admin or sync from cloud.'; errEl.classList.remove('hidden'); }
+        if (errEl) {
+          errEl.textContent = 'Number not registered';
+          errEl.classList.remove('hidden');
+        }
         return;
       }
       if (!found.active) {
@@ -3983,6 +4044,7 @@
       currentUser = matchedLoginUser;
       isOwnerUnlocked = currentUser.role === 'Admin';
       matchedLoginUser = null;
+      window.__showAdminRecoverySetup = false;
       if (errEl) errEl.classList.add('hidden');
       syncAuthAndLockOverlays();
       renderApp();
@@ -4022,15 +4084,18 @@
         createdAt: Date.now(),
         updatedAt: Date.now()
       });
-      staffUsers = [owner];
+      const existingIdx = staffUsers.findIndex(u => u && u.mobile === mobile);
+      if (existingIdx >= 0) staffUsers[existingIdx] = owner;
+      else staffUsers.push(owner);
       currentUser = owner;
       isOwnerUnlocked = true;
+      window.__showAdminRecoverySetup = false;
       errEl.classList.add('hidden');
       persistAllKeys();
       syncAuthAndLockOverlays();
       renderApp();
       if (settings.autoSync !== false && getGasUrl()) scheduleBackgroundAutoSync();
-      showToast(`Welcome, ${owner.name}! Admin account created.`);
+      showToast(`Welcome, ${owner.name}! Admin account saved.`);
     }
 
     function logoutCurrentUser() {
@@ -4392,7 +4457,9 @@
                 <div>
                   <label class="field-label">Role</label>
                   <select id="admStaffRole" class="field-select" onchange="onAdminRoleSelectChange()">
+                    <option value="Collector">Collector</option>
                     <option value="Staff">Staff</option>
+                    <option value="Supervisor">Supervisor</option>
                     <option value="Manager">Manager</option>
                     <option value="Admin">Admin</option>
                   </select>
@@ -6270,8 +6337,8 @@ function doPost(e) {
         const mergeRes = mergeCloudStateIntoLocal(data);
 
         // Strict clean-state policy: never re-seed sample/demo customers when empty
-
-        if (mergeRes.localNeedsPush && settings.autoSync !== false) {
+        // Signed-out shared-link devices stay read-only on startup (pulling staffUsers, lock, photos)
+        if (currentUser && mergeRes.localNeedsPush && settings.autoSync !== false && !(systemLock.locked && currentUser.role !== 'Admin')) {
           const { bodyStr } = buildCloudPayloadObject();
           const postRes = await fetch(url, {
             method: 'POST',
@@ -6289,6 +6356,7 @@ function doPost(e) {
         settings.lastSyncState = 'Synced';
         settings.lastSyncError = '';
         commitAndRender({ skipAutoSync: true });
+        syncAuthAndLockOverlays();
         syncCloudStatusUI('Synced');
       } catch (err) {
         console.warn('Startup cloud sync failed:', err);
@@ -8694,6 +8762,10 @@ function doPost(e) {
       initDraggableModals();
       startLiveClock();
       loadDatabase();
+      try {
+        const qp = new URLSearchParams(window.location.search || '');
+        if (qp.get('admin_setup') === '1') window.__showAdminRecoverySetup = true;
+      } catch (e) {}
       syncCloudStatusUI();
       syncAuthAndLockOverlays();
       renderApp();
