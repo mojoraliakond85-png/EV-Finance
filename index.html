@@ -1364,7 +1364,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">12:56:49 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">01:10:25 pm</span>
           <span id="liveClockDate" class="clock-date tabular">24 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow()" title="Sync with Google Sheets now">
@@ -2086,7 +2086,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar no-print hidden">Downloaded single-file index.html for offline &amp; GitHub Pages!</div>
+  <div id="toastBar" class="toast-bar no-print hidden">Signed in as Mojor Ali Akond (Admin)</div>
 
   <!-- Modal: Unified Contextual Confirmation / Notice Popup -->
   <div id="appConfirmModal" class="modal-overlay hidden no-print" style="z-index:25000;">
@@ -2196,11 +2196,11 @@
         </div>
         <div id="loginStepMobile" class="hidden">
           <label class="field-label">Mobile Number *</label>
-          <input type="tel" id="loginMobileInput" class="field-input tabular" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" oninput="onLoginMobileInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyLoginMobile();}" style="font-size:16px;min-height:46px;">
-          <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;min-height:44px;justify-content:center;" onclick="verifyLoginMobile()">Verify Mobile Number</button>
+          <input type="tel" id="loginMobileInput" name="ev_login_phone_lookup" autocomplete="off" class="field-input tabular" inputmode="tel" maxlength="15" placeholder="Put your mobile number to verify" oninput="onLoginMobileInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyLoginMobile();}" style="font-size:16px;min-height:46px;">
+          <button type="button" id="loginVerifyBtn" class="btn btn-primary" style="width:100%;margin-top:10px;min-height:44px;justify-content:center;" onclick="verifyLoginMobile()">Verify Mobile Number</button>
         </div>
 
-        <div id="loginStepPassword" class="" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="loginStepPassword" class="" style="flex-direction: column; gap: 10px; display: flex;">
           <div class="matched-user-box">
             <div>
               <div style="font-size:10.5px;font-weight:700;color:#1e40af;text-transform:uppercase;">Account Matched</div>
@@ -2211,11 +2211,11 @@
           </div>
           <div>
             <label class="field-label">Password *</label>
-            <input type="password" id="loginPasswordInput" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStaffLogin();}" style="font-size:16px;min-height:46px;">
+            <input type="password" id="loginPasswordInput" name="ev_login_pwd_verify" autocomplete="new-password" class="field-input" placeholder="Enter password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStaffLogin();}" style="font-size:16px;min-height:46px;" aria-autocomplete="list">
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-outline" style="flex:1;justify-content:center;min-height:44px;" onclick="resetLoginMobileStep()">Change</button>
-            <button type="button" class="btn btn-primary" style="flex:2;justify-content:center;min-height:44px;" onclick="submitStaffLogin()">Sign In</button>
+            <button type="button" id="loginSignInBtn" class="btn btn-primary" style="flex:2;justify-content:center;min-height:44px;" onclick="submitStaffLogin()">Sign In</button>
           </div>
         </div>
 
@@ -2322,6 +2322,7 @@
     let staffUsers = [];
     let currentUser = null; // Stored in memory only
     let matchedLoginUser = null;
+    let verifiedLoginMobile = '';
     let systemLock = {
       locked: false,
       message: 'Access paused by Administrator. Please contact Admin to unlock.',
@@ -3916,6 +3917,24 @@
         } else {
           if (setupView) setupView.classList.add('hidden');
           if (stdView) stdView.classList.remove('hidden');
+          // Strictly keep Step 1 (empty phone input) visible unless a valid 10-digit number was explicitly matched
+          const stepM = document.getElementById('loginStepMobile');
+          const stepP = document.getElementById('loginStepPassword');
+          if (matchedLoginUser && verifiedLoginMobile) {
+            if (stepM) stepM.classList.add('hidden');
+            if (stepP) {
+              stepP.classList.remove('hidden');
+              stepP.style.display = 'flex';
+            }
+          } else {
+            matchedLoginUser = null;
+            verifiedLoginMobile = '';
+            if (stepP) {
+              stepP.classList.add('hidden');
+              stepP.style.display = 'none';
+            }
+            if (stepM) stepM.classList.remove('hidden');
+          }
         }
         return;
       }
@@ -3936,10 +3955,21 @@
       }
     }
 
+    function normalizeLoginMobile(val) {
+      let digits = String(val || '').replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) {
+        digits = digits.slice(2);
+      } else if (digits.length === 11 && digits.startsWith('0')) {
+        digits = digits.slice(1);
+      }
+      return digits;
+    }
+
     function toggleAdminRecoverySetup(show) {
       window.__showAdminRecoverySetup = Boolean(show);
       const err = document.getElementById('setupOwnerError');
       if (err) err.classList.add('hidden');
+      if (!show) resetLoginMobileStep();
       syncAuthAndLockOverlays();
       if (show) {
         const n = document.getElementById('setupOwnerName');
@@ -3951,24 +3981,30 @@
     }
 
     function onLoginMobileInput(val) {
-      const digits = String(val || '').replace(/\D/g, '').slice(0, 10);
+      // Allow pasting +91XXXXXXXXXX or spaces, normalize smoothly without auto-skipping Step 1
+      const digits = normalizeLoginMobile(val);
       const inp = document.getElementById('loginMobileInput');
-      if (inp && inp.value !== digits) inp.value = digits;
+      if (inp && inp.value !== digits && digits.length <= 12) inp.value = digits;
       const errEl = document.getElementById('loginErrorMsg');
       if (errEl) errEl.classList.add('hidden');
-      if (digits.length === 10) verifyLoginMobile();
     }
 
     async function verifyLoginMobile() {
       const inp = document.getElementById('loginMobileInput');
       const errEl = document.getElementById('loginErrorMsg');
       const loginHint = document.getElementById('loginSyncHint');
-      const mobile = inp ? String(inp.value || '').replace(/\D/g, '').slice(0, 10) : '';
+      const mobile = normalizeLoginMobile(inp ? inp.value : '');
+      if (inp) inp.value = mobile;
       if (mobile.length !== 10) {
-        if (errEl) { errEl.textContent = 'Enter a valid 10-digit registered mobile number.'; errEl.classList.remove('hidden'); }
+        matchedLoginUser = null;
+        verifiedLoginMobile = '';
+        if (errEl) {
+          errEl.textContent = 'Enter a valid 10-digit mobile number.';
+          errEl.classList.remove('hidden');
+        }
         return;
       }
-      let found = staffUsers.find(u => !u.deleted && u.mobile === mobile);
+      let found = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === mobile);
 
       // If not found in offline cache and a cloud sync URL is configured, pull latest staffUsers live before rejecting
       if (!found && getGasUrl() && !window.__loginLookupFetching) {
@@ -3983,7 +4019,7 @@
               mergeCloudStateIntoLocal(data);
               persistAllKeys();
               syncAuthAndLockOverlays();
-              found = staffUsers.find(u => !u.deleted && u.mobile === mobile);
+              found = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === mobile);
             }
           }
         } catch (err) {
@@ -3995,56 +4031,120 @@
 
       if (!found) {
         matchedLoginUser = null;
+        verifiedLoginMobile = '';
         if (errEl) {
-          errEl.textContent = 'Number not registered';
+          errEl.textContent = 'Mobile number not registered';
           errEl.classList.remove('hidden');
         }
         return;
       }
       if (!found.active) {
         matchedLoginUser = null;
+        verifiedLoginMobile = '';
         if (errEl) { errEl.textContent = 'This account has been deactivated by Admin.'; errEl.classList.remove('hidden'); }
         return;
       }
       matchedLoginUser = found;
+      verifiedLoginMobile = mobile;
       if (errEl) errEl.classList.add('hidden');
-      document.getElementById('loginMatchedName').textContent = found.name;
-      document.getElementById('loginMatchedMobile').textContent = '+91 ' + found.mobile;
+      const nameEl = document.getElementById('loginMatchedName');
+      const mobEl = document.getElementById('loginMatchedMobile');
       const roleEl = document.getElementById('loginMatchedRole');
-      roleEl.textContent = found.role;
-      roleEl.className = 'role-chip ' + found.role.toLowerCase();
-      document.getElementById('loginStepMobile').classList.add('hidden');
-      document.getElementById('loginStepPassword').classList.remove('hidden');
+      if (nameEl) nameEl.textContent = found.name;
+      if (mobEl) mobEl.textContent = '+91 ' + mobile;
+      if (roleEl) {
+        roleEl.textContent = found.role;
+        roleEl.className = 'role-chip ' + found.role.toLowerCase();
+      }
+      const stepM = document.getElementById('loginStepMobile');
+      const stepP = document.getElementById('loginStepPassword');
+      if (stepM) stepM.classList.add('hidden');
+      if (stepP) {
+        stepP.classList.remove('hidden');
+        stepP.style.display = 'flex';
+      }
       const pw = document.getElementById('loginPasswordInput');
       if (pw) { pw.value = ''; pw.focus(); }
     }
 
     function resetLoginMobileStep() {
       matchedLoginUser = null;
-      document.getElementById('loginStepPassword').classList.add('hidden');
-      document.getElementById('loginStepMobile').classList.remove('hidden');
+      verifiedLoginMobile = '';
+      const stepP = document.getElementById('loginStepPassword');
+      const stepM = document.getElementById('loginStepMobile');
+      if (stepP) {
+        stepP.classList.add('hidden');
+        stepP.style.display = 'none';
+      }
+      if (stepM) stepM.classList.remove('hidden');
       const errEl = document.getElementById('loginErrorMsg');
-      if (errEl) errEl.classList.add('hidden');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      const nameEl = document.getElementById('loginMatchedName');
+      const mobEl = document.getElementById('loginMatchedMobile');
+      const roleEl = document.getElementById('loginMatchedRole');
+      if (nameEl) nameEl.textContent = '-';
+      if (mobEl) mobEl.textContent = '-';
+      if (roleEl) { roleEl.textContent = '-'; roleEl.className = 'role-chip'; }
       const inp = document.getElementById('loginMobileInput');
-      if (inp) inp.focus();
+      if (inp) { inp.value = ''; inp.focus(); }
+      const pw = document.getElementById('loginPasswordInput');
+      if (pw) pw.value = '';
     }
 
     function submitStaffLogin() {
       const errEl = document.getElementById('loginErrorMsg');
-      if (!matchedLoginUser) { verifyLoginMobile(); return; }
+      // Always read the verified/normalized 10-digit mobile from state (never from hidden/empty input)
+      const activeMobile = normalizeLoginMobile(verifiedLoginMobile || (matchedLoginUser && matchedLoginUser.mobile) || '');
+      if (activeMobile.length !== 10) {
+        resetLoginMobileStep();
+        if (errEl) {
+          errEl.textContent = 'Enter a valid 10-digit mobile number.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      const activeUser = staffUsers.find(u => !u.deleted && normalizeLoginMobile(u.mobile) === activeMobile) || matchedLoginUser;
+      if (!activeUser) {
+        resetLoginMobileStep();
+        if (errEl) {
+          errEl.textContent = 'Mobile number not registered';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!activeUser.active) {
+        resetLoginMobileStep();
+        if (errEl) {
+          errEl.textContent = 'This account has been deactivated by Admin.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
       const pw = (document.getElementById('loginPasswordInput') || {}).value || '';
-      if (!verifyPassword(pw, matchedLoginUser.passwordHash, matchedLoginUser.mobile)) {
+      if (!pw) {
+        if (errEl) { errEl.textContent = 'Please enter your password.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!verifyPassword(pw, activeUser.passwordHash, activeUser.mobile)) {
         if (errEl) { errEl.textContent = 'Incorrect password. Please try again.'; errEl.classList.remove('hidden'); }
         return;
       }
-      if (systemLock.locked && matchedLoginUser.role !== 'Admin') {
+      if (systemLock.locked && activeUser.role !== 'Admin') {
         if (errEl) { errEl.textContent = systemLock.message || 'System is locked by Admin.'; errEl.classList.remove('hidden'); }
         return;
       }
-      currentUser = matchedLoginUser;
+      currentUser = activeUser;
       isOwnerUnlocked = currentUser.role === 'Admin';
       matchedLoginUser = null;
+      verifiedLoginMobile = '';
       window.__showAdminRecoverySetup = false;
+      const inp = document.getElementById('loginMobileInput');
+      const pwInp = document.getElementById('loginPasswordInput');
+      if (inp) inp.value = '';
+      if (pwInp) pwInp.value = '';
       if (errEl) errEl.classList.add('hidden');
       syncAuthAndLockOverlays();
       renderApp();
@@ -8762,6 +8862,7 @@ function doPost(e) {
       initDraggableModals();
       startLiveClock();
       loadDatabase();
+      resetLoginMobileStep();
       try {
         const qp = new URLSearchParams(window.location.search || '');
         if (qp.get('admin_setup') === '1') window.__showAdminRecoverySetup = true;
